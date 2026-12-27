@@ -1,5 +1,6 @@
 // SDK transport wiring adapted from DeepSeek 1f81c047 (MIT); see packaging/DSH-LICENSE.
-import type { Context, FiberState } from '@deepseek-ai/cordis';
+import { Context } from '@deepseek-ai/cordis';
+import type { FiberState } from '@deepseek-ai/cordis';
 import '@deepseek-ai/dsh-llm';
 import '@deepseek-ai/cordis-plugin-loader';
 import { HarnessSdkJsonRpcServer } from '@deepseek-ai/dsh-sdk-jsonrpc-server';
@@ -80,7 +81,7 @@ export function apply(ctx: Context, config: JsonRpcConfig): void {
           .flush()
           .then(async (): Promise<void> => {
             await ctx.sessionPersistence.flush();
-            await ctx.root.fiber.dispose();
+            await ctx[Context.root].fiber.dispose();
           })
           .then((): never => process.exit(0));
       });

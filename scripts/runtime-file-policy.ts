@@ -51,6 +51,12 @@ export function runtimeFileExclusion(
     if (platform !== undefined && platform !== `${target.platform}-${target.arch}`) return true;
     if (file.endsWith('.pdb')) return true;
   }
-  if (name === '@koromix/koffi-win32-x64' && entry === 'win32_x64/koffi.lib') return true;
+  if (
+    name === '@deepseek-ai/dsh-cua-macos' &&
+    entry.startsWith('native/bin/') &&
+    packageParts[nameParts + 2] !== `${target.platform}-${target.arch}`
+  )
+    return true;
+  if (file === 'koffi.lib') return true;
   return false;
 }

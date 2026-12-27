@@ -1,7 +1,8 @@
 import { Service } from '@deepseek-ai/cordis';
 import type { Context } from '@deepseek-ai/cordis';
 import { PluginBrowserClient } from './browser-client.ts';
-import { BrowserUseProviderName } from '@deepseek-ai/dsh-browser-use/brand';
+import { brandString } from '@deepseek-ai/dsh-brand';
+import type { BrowserUseProviderName } from '@deepseek-ai/dsh-browser-use/types';
 import type {} from '@deepseek-ai/dsh-browser-use';
 import { z } from 'zod';
 import { websiteUrl } from './contracts.ts';
@@ -22,7 +23,7 @@ export class DeskworkBrowserService extends Service {
   constructor(ctx: Context) {
     super(ctx, 'deskworkBrowser');
     // Keep the task-owned Electron browser as the single native provider.
-    ctx.browserUse.register(BrowserUseProviderName('deskwork'));
+    ctx.browserUse.register(brandString<BrowserUseProviderName>('deskwork'));
   }
   connect(packageName: string, signal: AbortSignal): PluginBrowserClient {
     return new PluginBrowserClient(packageName, signal);

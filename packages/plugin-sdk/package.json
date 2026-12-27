@@ -21,14 +21,15 @@
     "README.en.md"
   ],
   "engines": {
-    "node": ">=24.18.0 <25"
+    "node": "^24.22.3 || >=26.13.1"
   },
   "dependencies": {
     "zod": "4.5.4"
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis": "4.0.5",
-    "@deepseek-ai/dsh-browser-use": "0.2.1-rc.3"
+    "@deepseek-ai/cordis": "4.3.0",
+    "@deepseek-ai/dsh-brand": "0.4.0-rc.1",
+    "@deepseek-ai/dsh-browser-use": "0.4.0-rc.1"
   },
   "peerDependenciesMeta": {
     "@deepseek-ai/cordis": {
