@@ -1,5 +1,5 @@
-import { z } from 'zod';
-import { identifier } from './contracts.ts';
+import { z } from 'zod'
+import { identifier } from './contracts.ts'
 
 export const developmentStateSchema = z
   .object({
@@ -7,10 +7,10 @@ export const developmentStateSchema = z
     siteId: identifier.nullable(),
     configuration: z.string(),
   })
-  .strict();
-export type DevelopmentState = z.infer<typeof developmentStateSchema>;
+  .strict()
+export type DevelopmentState = z.infer<typeof developmentStateSchema>
 export interface DevelopmentBridge {
-  state(): Promise<DevelopmentState>;
-  start(siteId: string): Promise<DevelopmentState>;
-  stop(): Promise<void>;
+  state(): Promise<DevelopmentState>
+  start(siteId: string): Promise<DevelopmentState>
+  stop(): Promise<void>
 }

@@ -3,15 +3,15 @@ import {
   defaultLocale,
   languagePreferenceSchema,
   localeSchema,
-} from './locale.ts';
-export { languagePreferenceSchema, localeSchema } from './locale.ts';
+} from './locale.ts'
+export { languagePreferenceSchema, localeSchema } from './locale.ts'
 import {
   identifier,
   websiteUrl,
   observationSchema,
   proposalSchema,
-} from '../../packages/plugin-sdk/src/contracts.ts';
-import type { PageObservation, ActionProposal } from '../../packages/plugin-sdk/src/contracts.ts';
+} from '../../packages/plugin-sdk/src/contracts.ts'
+import type { PageObservation, ActionProposal } from '../../packages/plugin-sdk/src/contracts.ts'
 export {
   identifier,
   websiteUrl,
@@ -19,15 +19,15 @@ export {
   observationSchema,
   actionSchema,
   proposalSchema,
-} from '../../packages/plugin-sdk/src/contracts.ts';
+} from '../../packages/plugin-sdk/src/contracts.ts'
 export type {
   PageObservation,
   BrowserAction,
   ActionProposal,
-} from '../../packages/plugin-sdk/src/contracts.ts';
-import type { PluginBridge } from './plugin-contracts.ts';
-import type { DevelopmentBridge } from './development-contracts.ts';
-import { z } from 'zod';
+} from '../../packages/plugin-sdk/src/contracts.ts'
+import type { PluginBridge } from './plugin-contracts.ts'
+import type { DevelopmentBridge } from './development-contracts.ts'
+import { z } from 'zod'
 
 export const siteSchema = z
   .object({
@@ -36,8 +36,8 @@ export const siteSchema = z
     url: websiteUrl,
     sessionId: identifier,
   })
-  .strict();
-export type Site = z.infer<typeof siteSchema>;
+  .strict()
+export type Site = z.infer<typeof siteSchema>
 export const workspaceSchema = z
   .object({
     version: z.literal(2),
@@ -49,23 +49,23 @@ export const workspaceSchema = z
   })
   .strict()
   .refine(
-    (value) => new Set(value.sites.map((site) => site.id)).size === value.sites.length,
+    value => new Set(value.sites.map(site => site.id)).size === value.sites.length,
     'Duplicate website entry IDs',
-  );
-export type Workspace = z.infer<typeof workspaceSchema>;
+  )
+export type Workspace = z.infer<typeof workspaceSchema>
 export const defaultWorkspace: Workspace = {
   version: 2,
   locale: defaultLocale,
   languagePreference: defaultLanguagePreference,
   name: 'My workspace',
   sites: [],
-};
-export const targetSchema = z.object({ tabId: identifier, sessionId: identifier }).strict();
-export type TaskTarget = z.infer<typeof targetSchema>;
+}
+export const targetSchema = z.object({ tabId: identifier, sessionId: identifier }).strict()
+export type TaskTarget = z.infer<typeof targetSchema>
 export const confirmationSchema = z
   .object({ id: identifier, proposal: proposalSchema, observation: observationSchema })
-  .strict();
-export type Confirmation = z.infer<typeof confirmationSchema>;
+  .strict()
+export type Confirmation = z.infer<typeof confirmationSchema>
 export const pageSchema = z
   .object({
     id: identifier,
@@ -75,16 +75,16 @@ export const pageSchema = z
     popup: z.boolean(),
     selected: z.boolean().optional(),
   })
-  .strict();
-export type BrowserPage = z.infer<typeof pageSchema>;
+  .strict()
+export type BrowserPage = z.infer<typeof pageSchema>
 export interface BrowserAdapter {
-  observe(target: TaskTarget, pageId?: string): Promise<PageObservation>;
-  readback(target: TaskTarget, pageId: string): Promise<PageObservation>;
-  execute(target: TaskTarget, proposal: ActionProposal, valid: () => boolean): Promise<void>;
-  needsConfirmation(observation: PageObservation, proposal: ActionProposal): boolean;
-  pages(target: TaskTarget): BrowserPage[];
-  selectPage(target: TaskTarget, pageId: string): void;
-  screenshot(target: TaskTarget, pageId: string): Promise<string>;
+  observe(target: TaskTarget, pageId?: string): Promise<PageObservation>
+  readback(target: TaskTarget, pageId: string): Promise<PageObservation>
+  execute(target: TaskTarget, proposal: ActionProposal, valid: () => boolean): Promise<void>
+  needsConfirmation(observation: PageObservation, proposal: ActionProposal): boolean
+  pages(target: TaskTarget): BrowserPage[]
+  selectPage(target: TaskTarget, pageId: string): void
+  screenshot(target: TaskTarget, pageId: string): Promise<string>
 }
 export const taskStatusSchema = z.enum([
   'idle',
@@ -95,8 +95,8 @@ export const taskStatusSchema = z.enum([
   'succeeded',
   'failed',
   'cancelled',
-]);
-export type TaskStatus = z.infer<typeof taskStatusSchema>;
+])
+export type TaskStatus = z.infer<typeof taskStatusSchema>
 export const taskSchema = z
   .object({
     id: z.string(),
@@ -120,8 +120,8 @@ export const taskSchema = z
       })
       .strict(),
   })
-  .strict();
-export type TaskState = z.infer<typeof taskSchema>;
+  .strict()
+export type TaskState = z.infer<typeof taskSchema>
 export function idleTask(): TaskState {
   return {
     id: '',
@@ -142,12 +142,12 @@ export function idleTask(): TaskState {
       inputTokens: 0,
       outputTokens: 0,
     },
-  };
+  }
 }
 export const messageSchema = z
   .object({ id: z.string(), role: z.enum(['user', 'assistant']), text: z.string() })
-  .strict();
-export type ChatMessage = z.infer<typeof messageSchema>;
+  .strict()
+export type ChatMessage = z.infer<typeof messageSchema>
 export const contextSchema = z
   .object({
     siteId: identifier,
@@ -156,8 +156,8 @@ export const contextSchema = z
     nativeSessionId: identifier.optional(),
     legacyHistory: z.literal(true).optional(),
   })
-  .strict();
-export type EntryContext = z.infer<typeof contextSchema>;
+  .strict()
+export type EntryContext = z.infer<typeof contextSchema>
 export const snapshotSchema = z
   .object({
     workspace: workspaceSchema,
@@ -168,8 +168,8 @@ export const snapshotSchema = z
     runtimeConfigured: z.boolean(),
     preview: z.boolean(),
   })
-  .strict();
-export type WorkspaceSnapshot = z.infer<typeof snapshotSchema>;
+  .strict()
+export type WorkspaceSnapshot = z.infer<typeof snapshotSchema>
 export const commandSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('language'), preference: languagePreferenceSchema }).strict(),
   z.object({ type: z.literal('add-site'), url: websiteUrl, name: z.string().max(100) }).strict(),
@@ -225,12 +225,12 @@ export const commandSchema = z.discriminatedUnion('type', [
     })
     .strict(),
   z.object({ type: z.literal('reload'), siteId: identifier }).strict(),
-]);
-export type WorkspaceCommand = z.infer<typeof commandSchema>;
+])
+export type WorkspaceCommand = z.infer<typeof commandSchema>
 export interface DeskworkBridge {
-  development: DevelopmentBridge;
-  plugins: PluginBridge;
-  snapshot(): Promise<WorkspaceSnapshot>;
-  command(command: WorkspaceCommand): Promise<void>;
-  subscribe(listener: (snapshot: WorkspaceSnapshot) => void): () => void;
+  development: DevelopmentBridge
+  plugins: PluginBridge
+  snapshot(): Promise<WorkspaceSnapshot>
+  command(command: WorkspaceCommand): Promise<void>
+  subscribe(listener: (snapshot: WorkspaceSnapshot) => void): () => void
 }

@@ -1,4 +1,4 @@
-import type { ReactElement } from 'react';
+import type { ReactElement } from 'react'
 
 const paths = {
   grid: 'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
@@ -18,13 +18,13 @@ const paths = {
   search: 'M10 3a7 7 0 1 0 0 14 7 7 0 0 0 0-14 M15 15l6 6',
   close: 'M6 6l12 12 M18 6 6 18',
   clock: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18 M12 7v5l3 2',
-} as const;
+} as const
 export function Icon({
   name,
   size = 18,
 }: {
-  name: keyof typeof paths;
-  size?: number;
+  name: keyof typeof paths
+  size?: number
 }): ReactElement {
   return (
     <svg
@@ -40,5 +40,5 @@ export function Icon({
     >
       <path d={paths[name]} />
     </svg>
-  );
+  )
 }

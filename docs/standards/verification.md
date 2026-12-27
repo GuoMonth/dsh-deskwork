@@ -13,9 +13,9 @@ Primary audience: coding agents. Verify the relevant uncertainty with the smalle
 
 The supplied development account is already an isolated environment, as confirmed by the project owner. In this environment, AI may run local fixture experiments with Chromium sandbox disabled and reuse the outer boundary. Do not spend time provisioning a second sandbox or ask again for this already authorized setup.
 
-`npm run experiment:electron-session` selects **host** isolation for that environment. It launches the real Electron fixture with `--no-sandbox`; session partitions, context isolation, disabled Node integration, temporary profiles, deadlines, and cleanup remain part of the experiment. The report records the selected mode and actual launch switch.
+`pnpm run experiment:electron-session` selects **host** isolation for that environment. It launches the real Electron fixture with `--no-sandbox`; session partitions, context isolation, disabled Node integration, temporary profiles, deadlines, and cleanup remain part of the experiment. The report records the selected mode and actual launch switch.
 
-`npm run experiment:electron-session:chromium` selects Chromium sandbox when that boundary itself is under test or the host requires it. Do not silently fall back between modes. A host-isolated result supports the session/CDP behavior tested there; it cannot prove Chromium sandbox, desktop distribution, or production-security compatibility. Product defaults remain a separate architecture decision.
+`pnpm run experiment:electron-session:chromium` selects Chromium sandbox when that boundary itself is under test or the host requires it. Do not silently fall back between modes. A host-isolated result supports the session/CDP behavior tested there; it cannot prove Chromium sandbox, desktop distribution, or production-security compatibility. Product defaults remain a separate architecture decision.
 
 Use synthetic data and controlled fixtures for these fast experiments. Treat unknown external content, real credentials, deployment targets, and system-level changes according to the actual task and its authorization; do not infer their requirements from a fixture test.
 

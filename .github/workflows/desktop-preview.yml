@@ -17,14 +17,15 @@ jobs:
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
           node-version-file: .node-version
-          cache: npm
+          cache: pnpm
       - run: test "$(uname -m)" = arm64
-      - run: npm ci
-      - run: npm run experiment:prepare
-      - run: npm run build
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run experiment:prepare
+      - run: pnpm run build
       - name: Download the published ERP consumer for joint verification
         shell: bash
         run: |
@@ -33,7 +34,7 @@ jobs:
           printf 'DESKWORK_ERP_TARBALL=%s/.artifacts/erp-package/guosheng_047-dsh-erp-0.1.2.tgz\n' "$GITHUB_WORKSPACE" >> "$GITHUB_ENV"
       - run: node --test tests/runtime.integration.ts tests/native-approval.integration.ts tests/desktop.integration.ts tests/browser-boundary.integration.ts tests/plugin-runtime.integration.ts tests/plugin-desktop.integration.ts tests/development-desktop.integration.ts tests/locale-desktop.integration.ts
       - run: node --test tests/native-erp.integration.ts
-      - run: npm run package:prepare > .artifacts/package-mac.log 2>&1
+      - run: pnpm run package:prepare > .artifacts/package-mac.log 2>&1
       - run: |
           # The sealed runtime has >40k files; macOS signing exhausts the default
           # open-file limit while walking them.

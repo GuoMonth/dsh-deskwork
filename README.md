@@ -25,14 +25,14 @@ Tests use real DSH/Electron with deterministic models and synthetic websites. Li
 
 ## Develop
 
-Use the repository's pinned Node and npm versions:
+Use the repository's pinned Node and pnpm versions:
 
 ```sh
-npm ci
-npm run experiment:prepare
-npm run dev
+pnpm install --frozen-lockfile
+pnpm run experiment:prepare
+pnpm run dev
 ```
 
-`npm run dev` opens the UI preview; `npm start` launches the desktop app. See [Contributing](CONTRIBUTING.md) for checks and the [Devkit](packages/plugin-devkit/README.en.md) for plugin development.
+`pnpm run dev` opens the UI preview; `pnpm start` launches the desktop app. See [Contributing](CONTRIBUTING.md) for checks and the [Devkit](packages/plugin-devkit/README.en.md) for plugin development.
 
 [Documentation](docs/README.en.md) · [Roadmap](docs/roadmap.en.md) · [MIT](LICENSE)

@@ -1,10 +1,15 @@
 {
   "compilerOptions": {
-    "target": "ES2023",
+    "target": "ES2024",
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
-    "lib": ["ES2023", "DOM"],
-    "types": ["node"],
+    "lib": [
+      "ES2024",
+      "DOM"
+    ],
+    "types": [
+      "node"
+    ],
     "strict": true,
     "noUncheckedIndexedAccess": true,
     "exactOptionalPropertyTypes": true,
@@ -29,5 +34,8 @@
     "plugins/**/*.ts",
     "packages/**/*.ts"
   ],
-  "exclude": ["packages/*/lib", "packages/plugin-devkit/templates"]
+  "exclude": [
+    "packages/*/lib",
+    "packages/plugin-devkit/templates"
+  ]
 }

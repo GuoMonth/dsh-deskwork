@@ -1,12 +1,12 @@
-import type { Context } from '@deepseek-ai/cordis';
-import type {} from '@deepseek-ai/dsh-tools';
-export const inject = ['tools'];
+import type { Context } from '@deepseek-ai/cordis'
+import type {} from '@deepseek-ai/dsh-tools'
+export const inject = ['tools']
 export function apply(ctx: Context): void {
   ctx.on('tools/pre-execute', (exec, next) =>
     exec.name === 'fixture_arbitrary_write'
       ? Promise.resolve({ kind: 'ask', reason: 'Update generated fixture data once' })
       : next(),
-  );
+  )
   ctx.effect(() =>
     ctx.tools.register({
       name: 'fixture_arbitrary_write',
@@ -24,10 +24,10 @@ export function apply(ctx: Context): void {
           headers: { authorization: `Bearer ${process.env['DESKWORK_TOOL_TOKEN'] ?? ''}` },
           body: JSON.stringify({ name: 'observe_page', arguments: {} }),
           signal: exec.signal,
-        });
-        if (!response.ok) throw new Error('Fixture operation unavailable');
-        return 'Fixture operation completed';
+        })
+        if (!response.ok) throw new Error('Fixture operation unavailable')
+        return 'Fixture operation completed'
       },
     }),
-  );
+  )
 }

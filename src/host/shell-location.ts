@@ -1,9 +1,9 @@
-import { join } from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { join } from 'node:path'
+import { pathToFileURL } from 'node:url'
 
 export function shellLocation(appPath: string, packaged: boolean, developmentUrl?: string): string {
-  if (!developmentUrl) return pathToFileURL(join(appPath, 'dist/ui/index.html')).href;
-  const url = new URL(developmentUrl);
+  if (!developmentUrl) return pathToFileURL(join(appPath, 'dist/ui/index.html')).href
+  const url = new URL(developmentUrl)
   if (
     packaged ||
     url.protocol !== 'http:' ||
@@ -16,6 +16,6 @@ export function shellLocation(appPath: string, packaged: boolean, developmentUrl
   )
     throw new Error(
       'The development shell only allows an unpackaged app with a local HTTP root URL',
-    );
-  return url.href;
+    )
+  return url.href
 }

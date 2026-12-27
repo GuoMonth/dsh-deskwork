@@ -25,14 +25,14 @@ macOS 打开 DMG，将应用拖入 Applications；Linux 解压后运行 `./linux
 
 ## 开发
 
-使用仓库固定的 Node、npm 版本：
+使用仓库固定的 Node、pnpm 版本：
 
 ```sh
-npm ci
-npm run experiment:prepare
-npm run dev
+pnpm install --frozen-lockfile
+pnpm run experiment:prepare
+pnpm run dev
 ```
 
-`npm run dev` 打开界面预览，`npm start` 启动桌面应用。检查命令见[参与开发](CONTRIBUTING.md)，插件开发见 [Devkit](packages/plugin-devkit/README.md)。
+`pnpm run dev` 打开界面预览，`pnpm start` 启动桌面应用。检查命令见[参与开发](CONTRIBUTING.md)，插件开发见 [Devkit](packages/plugin-devkit/README.md)。
 
 [文档目录](docs/README.md) · [路线图](docs/roadmap.md) · [MIT](LICENSE)

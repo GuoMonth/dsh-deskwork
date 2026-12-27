@@ -1,8 +1,8 @@
-import type { ReactElement, SVGProps } from 'react';
-import markSvg from '../../../packaging/brand/mark.svg?raw';
-import { brandMark } from './mark-content.ts';
+import type { ReactElement, SVGProps } from 'react'
+import markSvg from '../../../packaging/brand/mark.svg?raw'
+import { brandMark } from './mark-content.ts'
 
-const mark = brandMark(markSvg);
+const mark = brandMark(markSvg)
 
 export function BrandMark(props: SVGProps<SVGSVGElement>): ReactElement {
   return (
@@ -13,5 +13,5 @@ export function BrandMark(props: SVGProps<SVGSVGElement>): ReactElement {
       {...props}
       dangerouslySetInnerHTML={{ __html: mark.content }}
     />
-  );
+  )
 }

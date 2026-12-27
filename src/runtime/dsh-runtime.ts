@@ -1,52 +1,52 @@
-import { assistantInstructions } from './assistant-instructions.ts';
-import type { Locale } from '../core/locale.ts';
-import { desktopEnvironment, nodeEnvironment } from './node-environment.ts';
-import type { InstalledPlugin } from '../core/plugin-contracts.ts';
-import { pluginLoadSchema } from '../core/plugin-contracts.ts';
-import { spawn } from 'node:child_process';
-import type { ChildProcessWithoutNullStreams } from 'node:child_process';
-import { mkdir, writeFile } from 'node:fs/promises';
-import { join, dirname } from 'node:path';
-import { JsonRpcLineTransport } from '@deepseek-ai/dsh-sdk-protocol';
-import { z } from 'zod';
+import { assistantInstructions } from './assistant-instructions.ts'
+import type { Locale } from '../core/locale.ts'
+import { desktopEnvironment, nodeEnvironment } from './node-environment.ts'
+import type { InstalledPlugin } from '../core/plugin-contracts.ts'
+import { pluginLoadSchema } from '../core/plugin-contracts.ts'
+import { spawn } from 'node:child_process'
+import type { ChildProcessWithoutNullStreams } from 'node:child_process'
+import { mkdir, writeFile } from 'node:fs/promises'
+import { join, dirname } from 'node:path'
+import { JsonRpcLineTransport } from '@deepseek-ai/dsh-sdk-protocol'
+import { z } from 'zod'
 export interface RuntimeOptions {
-  executable: string;
-  cliPath: string;
-  mcpPath: string;
-  dataDirectory: string;
-  apiKey: string;
-  model: string;
-  toolEndpoint: string;
-  toolToken: string;
-  baseURL?: string;
-  locale?: Locale;
-  plugins?: readonly InstalledPlugin[];
-  site?: { id: string; name: string; url: string };
-  resumeSession?: boolean;
-  onNotification: (method: string, params: unknown) => void;
+  executable: string
+  cliPath: string
+  mcpPath: string
+  dataDirectory: string
+  apiKey: string
+  model: string
+  toolEndpoint: string
+  toolToken: string
+  baseURL?: string
+  locale?: Locale
+  plugins?: readonly InstalledPlugin[]
+  site?: { id: string; name: string; url: string }
+  resumeSession?: boolean
+  onNotification: (method: string, params: unknown) => void
 }
 
 export class DshRuntime {
-  private child: ChildProcessWithoutNullStreams | undefined;
-  private transport: JsonRpcLineTransport | undefined;
-  private stderr = '';
-  private closed = false;
-  private readonly openedSessions = new Set<string>();
-  private readonly options: RuntimeOptions;
+  private child: ChildProcessWithoutNullStreams | undefined
+  private transport: JsonRpcLineTransport | undefined
+  private stderr = ''
+  private closed = false
+  private readonly openedSessions = new Set<string>()
+  private readonly options: RuntimeOptions
   constructor(options: RuntimeOptions) {
-    this.options = options;
+    this.options = options
   }
 
   async start(): Promise<void> {
-    this.assertOpen();
-    if (this.child) return;
-    const options = this.options;
+    this.assertOpen()
+    if (this.child) return
+    const options = this.options
     if (options.baseURL !== undefined) {
-      let url: URL;
+      let url: URL
       try {
-        url = new URL(options.baseURL);
+        url = new URL(options.baseURL)
       } catch {
-        throw new Error('Invalid model URL: use the HTTP(S) root URL of the Messages API.');
+        throw new Error('Invalid model URL: use the HTTP(S) root URL of the Messages API.')
       }
       if (
         !['http:', 'https:'].includes(url.protocol) ||
@@ -58,10 +58,10 @@ export class DshRuntime {
       )
         throw new Error(
           'Invalid model URL: use the Messages API root URL without credentials, query parameters or a request path.',
-        );
+        )
     }
-    await mkdir(options.dataDirectory, { recursive: true, mode: 0o700 });
-    const patchPath = join(options.dataDirectory, 'deskwork.patch.json');
+    await mkdir(options.dataDirectory, { recursive: true, mode: 0o700 })
+    const patchPath = join(options.dataDirectory, 'deskwork.patch.json')
     const patch: unknown[] = [
       ...[
         'persistent-bash',
@@ -70,7 +70,7 @@ export class DshRuntime {
         'terminal-pwsh',
         'pty',
         'tool-fs',
-      ].map((id) => ({ id, disabled: true })),
+      ].map(id => ({ id, disabled: true })),
       {
         id: 'llm-deepseek',
         config: {
@@ -109,7 +109,7 @@ export class DshRuntime {
           },
         ],
       },
-    ];
+    ]
     patch.push({
       insert: [
         {
@@ -139,10 +139,10 @@ export class DshRuntime {
           name: join(dirname(options.cliPath), '../../dsh-tool-skill/lib/index.js'),
         },
       ],
-    });
-    await writeFile(patchPath, JSON.stringify(patch), { mode: 0o600 });
-    const environment = await desktopEnvironment();
-    this.assertOpen();
+    })
+    await writeFile(patchPath, JSON.stringify(patch), { mode: 0o600 })
+    const environment = await desktopEnvironment()
+    this.assertOpen()
     // Cordis resolves out-of-tree plugins through Node internals; Electron needs the explicit flag.
     const child = spawn(
       options.executable,
@@ -163,103 +163,103 @@ export class DshRuntime {
         }),
         stdio: ['pipe', 'pipe', 'pipe'],
       },
-    );
-    this.child = child;
-    this.stderr = '';
-    child.stderr.setEncoding('utf8');
+    )
+    this.child = child
+    this.stderr = ''
+    child.stderr.setEncoding('utf8')
     child.stderr.on('data', (chunk: string) => {
-      this.stderr = (this.stderr + chunk).slice(-6000);
-    });
-    const transport = new JsonRpcLineTransport(child.stdout, child.stdin);
-    this.transport = transport;
-    transport.onNotification(options.onNotification);
-    transport.start();
+      this.stderr = (this.stderr + chunk).slice(-6000)
+    })
+    const transport = new JsonRpcLineTransport(child.stdout, child.stdin)
+    this.transport = transport
+    transport.onNotification(options.onNotification)
+    transport.start()
     child.on('error', () => {
-      transport.close();
-    });
+      transport.close()
+    })
     child.on('close', (code) => {
-      transport.close();
-      if (this.child === child) this.child = undefined;
-      if (!this.closed) options.onNotification('deskwork.exit', { code });
-    });
+      transport.close()
+      if (this.child === child) this.child = undefined
+      if (!this.closed) options.onNotification('deskwork.exit', { code })
+    })
     try {
       const initialized = await this.request('initialize', {
         cwd: options.dataDirectory,
         provider: 'deepseek-official',
         model: options.model,
         maxTokens: 8192,
-      });
+      })
       z.object({
         serverInfo: z.object({
           name: z.literal('deepseek-harness-sdk-runtime'),
           version: z.string(),
         }),
-      }).parse(initialized);
+      }).parse(initialized)
       const status = z.array(pluginLoadSchema).parse(
         await this.request('deskwork/plugins/status', {
-          names: (options.plugins ?? []).map((plugin) => plugin.name),
+          names: (options.plugins ?? []).map(plugin => plugin.name),
         }),
-      );
-      options.onNotification('deskwork.plugins', status);
+      )
+      options.onNotification('deskwork.plugins', status)
     } catch (error) {
-      await this.close();
+      await this.close()
       const detail = this.stderr
         .replaceAll(options.apiKey, '[redacted]')
-        .replaceAll(options.toolToken, '[redacted]');
+        .replaceAll(options.toolToken, '[redacted]')
       throw new Error(
         `DSH startup failed: ${error instanceof Error ? error.message : 'Handshake failed'}\n${detail}`,
         { cause: error },
-      );
+      )
     }
   }
 
   async prompt(sessionId: string, text: string): Promise<void> {
-    await this.start();
+    await this.start()
     if ((this.options.resumeSession ?? false) && !this.openedSessions.has(sessionId)) {
       try {
-        await this.request('session/resume', { sessionId });
+        await this.request('session/resume', { sessionId })
       } catch (error) {
         throw new Error(
           'The native conversation log is missing. Keep the saved conversation and start a new task; it cannot be reconstructed from chat text.',
           { cause: error },
-        );
+        )
       }
-      this.openedSessions.add(sessionId);
+      this.openedSessions.add(sessionId)
     }
     const receipt = await this.request('session/prompt', {
       sessionId,
       contentBlocks: [{ type: 'text', text }],
-    });
-    this.openedSessions.add(sessionId);
-    z.object({ messageId: z.string() }).parse(receipt);
+    })
+    this.openedSessions.add(sessionId)
+    z.object({ messageId: z.string() }).parse(receipt)
   }
 
   async close(): Promise<void> {
-    this.closed = true;
-    const child = this.child;
-    if (!child) return;
-    if (child.exitCode !== null) return;
+    this.closed = true
+    const child = this.child
+    if (!child) return
+    if (child.exitCode !== null) return
     await new Promise<void>((resolve) => {
       const timer = setTimeout(() => {
-        child.kill('SIGKILL');
-      }, 2500);
+        child.kill('SIGKILL')
+      }, 2500)
       child.once('close', () => {
-        clearTimeout(timer);
-        resolve();
-      });
+        clearTimeout(timer)
+        resolve()
+      })
       // Native teardown drains its append-only log before releasing session ownership.
       void this.request('shutdown', {}, 1500).catch(() => {
-        child.kill('SIGTERM');
-      });
-    });
+        child.kill('SIGTERM')
+      })
+    })
   }
 
   private assertOpen(): void {
-    if (this.closed) throw new Error('DSH runtime closed');
+    if (this.closed) throw new Error('DSH runtime closed')
   }
 
   private request(method: string, params: object, timeout = 15000): Promise<unknown> {
-    if (!this.transport) return Promise.reject(new Error('DSH not started'));
-    return this.transport.request(method, params, AbortSignal.timeout(timeout));
+    if (!this.transport) return Promise.reject(new Error('DSH not started'))
+    return this.transport.request(method, params, AbortSignal.timeout(timeout))
   }
 }

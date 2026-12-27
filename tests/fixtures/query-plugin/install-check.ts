@@ -1,4 +1,4 @@
-import { writeFileSync } from 'node:fs';
+import { writeFileSync } from 'node:fs'
 writeFileSync(
   new URL('../installation-runtime.json', import.meta.url),
   JSON.stringify({
@@ -6,4 +6,4 @@ writeFileSync(
     node: process.versions.node,
     electron: process.versions.electron,
   }),
-);
+)

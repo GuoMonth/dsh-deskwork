@@ -1,7 +1,7 @@
-import { z } from 'zod';
-import { identifier, proposalSchema } from '../core/contracts.ts';
-const observeArguments = z.object({ pageId: identifier.optional() }).strict();
-const pageArguments = z.object({ pageId: identifier }).strict();
+import { z } from 'zod'
+import { identifier, proposalSchema } from '../core/contracts.ts'
+const observeArguments = z.object({ pageId: identifier.optional() }).strict()
+const pageArguments = z.object({ pageId: identifier }).strict()
 export const browserToolDefinitions = [
   {
     name: 'observe_page',
@@ -43,7 +43,7 @@ export const browserToolDefinitions = [
       'Request a screenshot when text observation is insufficient. Authentication pages are excluded.',
     schema: pageArguments,
   },
-] as const;
+] as const
 export const toolRequestSchema = z.discriminatedUnion('name', [
   z
     .object({
@@ -89,5 +89,5 @@ export const toolRequestSchema = z.discriminatedUnion('name', [
   z.object({ name: z.literal('act_on_page'), arguments: proposalSchema }).strict(),
   z.object({ name: z.literal('verify_result'), arguments: z.object({}).strict() }).strict(),
   z.object({ name: z.literal('capture_page'), arguments: pageArguments }).strict(),
-]);
-export type ToolRequest = z.infer<typeof toolRequestSchema>;
+])
+export type ToolRequest = z.infer<typeof toolRequestSchema>

@@ -17,7 +17,7 @@
 每个例外必须：
 
 1. 局限于最小适配函数，向外返回已验证的明确类型。
-2. 在该行写带说明的 `eslint-disable-next-line @typescript-eslint/no-explicit-any -- ...`，说明外部限制和为何替代方式不可行。
+2. 在该行写带说明的 `oxlint-disable-next-line typescript/no-explicit-any -- ...`，说明外部限制和为何替代方式不可行。
 3. 在局部注释或 PR 中说明范围与移除条件；只有影响多个模块的长期类型策略才建立 ADR，不为单个互操作例外增加流程。
 4. 有覆盖正常值和错误值的边界测试。
 

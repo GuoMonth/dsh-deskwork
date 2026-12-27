@@ -1,17 +1,17 @@
-import type { Context } from '@deepseek-ai/cordis';
-import type {} from '@deepseek-ai/dsh-user-approval';
-import { z } from 'zod';
+import type { Context } from '@deepseek-ai/cordis'
+import type {} from '@deepseek-ai/dsh-user-approval'
+import { z } from 'zod'
 
-export const name = 'deskwork-user-approval';
-export const inject = ['approval'];
+export const name = 'deskwork-user-approval'
+export const inject = ['approval']
 
 /** Use DSH's one-call approval lifecycle and audit, with the desktop host as answerer. */
 export function apply(ctx: Context): void {
   ctx.on('approval/request', async (request, next) => {
-    if (request.toolName === 'deskwork_browser_action') return next();
-    const endpoint = process.env['DESKWORK_TOOL_ENDPOINT'];
-    const token = process.env['DESKWORK_TOOL_TOKEN'];
-    if (!endpoint || !token || new URL(endpoint).hostname !== '127.0.0.1') return 'unavailable';
+    if (request.toolName === 'deskwork_browser_action') return next()
+    const endpoint = process.env['DESKWORK_TOOL_ENDPOINT']
+    const token = process.env['DESKWORK_TOOL_TOKEN']
+    if (!endpoint || !token || new URL(endpoint).hostname !== '127.0.0.1') return 'unavailable'
     try {
       const response = await fetch(endpoint, {
         method: 'POST',
@@ -26,14 +26,14 @@ export function apply(ctx: Context): void {
           },
         }),
         ...(request.signal ? { signal: request.signal } : {}),
-      });
-      if (!response.ok) return 'unavailable';
+      })
+      if (!response.ok) return 'unavailable'
       return z
         .object({ outcome: z.enum(['allowed-once', 'rejected', 'cancelled', 'unavailable']) })
         .strict()
-        .parse(await response.json()).outcome;
+        .parse(await response.json()).outcome
     } catch {
-      return request.signal?.aborted ? 'cancelled' : 'unavailable';
+      return request.signal?.aborted ? 'cancelled' : 'unavailable'
     }
-  });
+  })
 }

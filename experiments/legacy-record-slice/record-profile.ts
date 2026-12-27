@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from 'zod'
 
 export const recordProfileSchema = z
   .object({
@@ -20,8 +20,8 @@ export const recordProfileSchema = z
       .strict(),
     pageRevision: z.string().min(1),
   })
-  .strict();
-export type RecordProfile = z.infer<typeof recordProfileSchema>;
+  .strict()
+export type RecordProfile = z.infer<typeof recordProfileSchema>
 
 export function fixtureProfile(origin: string): RecordProfile {
   return {
@@ -40,5 +40,5 @@ export function fixtureProfile(origin: string): RecordProfile {
       revision: '#page-revision',
     },
     pageRevision: 'fixture-v1',
-  };
+  }
 }

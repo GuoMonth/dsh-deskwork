@@ -43,7 +43,7 @@ export const designTokens = {
   },
   motion: { fast: '120ms', normal: '180ms' },
   size: { control: '32px', input: '36px', titlebar: '42px', sidebar: '204px', aiPanel: '400px' },
-} as const;
+} as const
 
 /** Official primitives consume the same semantic roles; no second color palette. */
 const officialAliases: Record<string, string> = {
@@ -89,7 +89,7 @@ const officialAliases: Record<string, string> = {
   'font-markdown-code-block': '400 var(--font-small)/1.5 var(--font-code-family)',
   'focus-ring-color': 'var(--color-brand)',
   'focus-ring-width': 'calc(var(--space-one) / 2)',
-};
+}
 
 export function tokenStylesheet(): string {
   return (
@@ -98,7 +98,7 @@ export function tokenStylesheet(): string {
       .flatMap(([group, values]) =>
         Object.entries(values).map(
           ([name, value]) =>
-            `  --${group}-${name.replace(/[A-Z]/g, (letter) => '-' + letter.toLowerCase())}: ${value};`,
+            `  --${group}-${name.replace(/[A-Z]/g, letter => '-' + letter.toLowerCase())}: ${value};`,
         ),
       )
       .join('\n') +
@@ -107,5 +107,5 @@ export function tokenStylesheet(): string {
       .map(([name, value]) => `  --dsw-${name}: ${value};`)
       .join('\n') +
     '\n}\n'
-  );
+  )
 }

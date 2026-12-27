@@ -1,14 +1,14 @@
-import { z } from 'zod';
+import { z } from 'zod'
 
 export const identifier = z
   .string()
   .min(1)
   .max(120)
-  .regex(/^[a-zA-Z0-9_-]+$/);
+  .regex(/^[a-zA-Z0-9_-]+$/)
 export const websiteUrl = z.url().refine((value) => {
-  const url = new URL(value);
-  return ['http:', 'https:'].includes(url.protocol) && !url.username && !url.password;
-}, '请输入不含账号密码的 HTTP 或 HTTPS 网址');
+  const url = new URL(value)
+  return ['http:', 'https:'].includes(url.protocol) && !url.username && !url.password
+}, '请输入不含账号密码的 HTTP 或 HTTPS 网址')
 export const elementSchema = z
   .object({
     ref: z.string(),
@@ -23,7 +23,7 @@ export const elementSchema = z
       .array(z.object({ label: z.string(), value: z.string(), disabled: z.boolean() }).strict())
       .optional(),
   })
-  .strict();
+  .strict()
 export const observationSchema = z
   .object({
     pageId: identifier,
@@ -35,8 +35,8 @@ export const observationSchema = z
     // Optional only for persisted observations from earlier previews.
     focusedRef: z.string().nullable().optional(),
   })
-  .strict();
-export type PageObservation = z.infer<typeof observationSchema>;
+  .strict()
+export type PageObservation = z.infer<typeof observationSchema>
 export const actionSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('click'), ref: z.string().min(1) }).strict(),
   z
@@ -53,8 +53,8 @@ export const actionSchema = z.discriminatedUnion('kind', [
       key: z.enum(['Tab', 'Escape', 'ArrowUp', 'ArrowDown', 'Enter', 'Space']),
     })
     .strict(),
-]);
-export type BrowserAction = z.infer<typeof actionSchema>;
+])
+export type BrowserAction = z.infer<typeof actionSchema>
 export const proposalSchema = z
   .object({
     pageId: identifier,
@@ -64,5 +64,5 @@ export const proposalSchema = z
     expectedText: z.string().min(2).max(1000).optional(),
     risk: z.enum(['ordinary', 'consequential']),
   })
-  .strict();
-export type ActionProposal = z.infer<typeof proposalSchema>;
+  .strict()
+export type ActionProposal = z.infer<typeof proposalSchema>

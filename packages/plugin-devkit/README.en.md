@@ -7,7 +7,7 @@ A local kit for AI plugin authors. Files, the native DSH Skill and MCP stdio rea
 ## Start here
 
 1. Read [workflow](docs/workflow.en.md) and [contract](docs/contract.en.md). Built SDK types and schemas are available as the MCP `sdk` document.
-2. Download the SDK and Devkit TGZ assets from [Deskwork Releases](https://github.com/GuoMonth/dsh-deskwork/releases). Repository developers can use `npm run pack:devkit`; output is in `.artifacts/devkit`. These package names are not published to npm.
+2. Download the SDK and Devkit TGZ assets from [Deskwork Releases](https://github.com/GuoMonth/dsh-deskwork/releases). Repository developers can use `pnpm run pack:devkit`; output is in `.artifacts/devkit`. These package names are not published to npm.
 3. Install the Devkit tarball. Run `deskwork-devkit create ./my-query-plugin --sdk /absolute/path/sdk.tgz`, then `npm install`, `npm run check` and `npm run build` in the new project.
 4. Install `file:/absolute/path/my-query-plugin` in Deskwork and bind it to a website. The template observes without modifying the page.
 
