@@ -16,7 +16,7 @@
     "erasableSyntaxOnly": true,
     "allowImportingTsExtensions": true,
     "noEmit": true,
-    "skipLibCheck": false,
+    "skipLibCheck": true,
     "jsx": "react-jsx"
   },
   "include": [

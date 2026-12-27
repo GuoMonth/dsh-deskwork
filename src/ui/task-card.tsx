@@ -2,7 +2,7 @@ import { useI18n } from './locale.tsx';
 import type { ReactElement } from 'react';
 import type { TaskState } from '../core/contracts.ts';
 import { Icon } from './icon.tsx';
-import { Button, StateDot } from '@deepseek-ai/dsh-client-ui-primitives';
+import { Button, StateDot } from '@deepseek-ai/dsh-client-ui-primitives/client';
 const labels = {
   idle: 'Ready',
   running: 'Working',

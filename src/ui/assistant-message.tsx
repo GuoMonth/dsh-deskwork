@@ -1,4 +1,4 @@
-import { MarkdownText } from '@deepseek-ai/dsh-client-ui-primitives';
+import { MarkdownText } from '@deepseek-ai/dsh-client-ui-primitives/client';
 import type { ReactElement } from 'react';
 import type { Locale } from '../core/locale.ts';
 

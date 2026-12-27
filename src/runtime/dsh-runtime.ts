@@ -70,7 +70,6 @@ export class DshRuntime {
         'terminal-pwsh',
         'pty',
         'tool-fs',
-        'tool-working-directory',
       ].map((id) => ({ id, disabled: true })),
       {
         id: 'llm-deepseek',

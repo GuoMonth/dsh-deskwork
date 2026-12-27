@@ -29,20 +29,20 @@ await test('runtime descriptor rejects a wrong target and missing or changed nat
     for (const name of ['@deepseek-ai/dsh', 'pnpm'])
       await writeFile(
         join(root, 'node_modules', name, 'package.json'),
-        JSON.stringify({ name, version: name === 'pnpm' ? '11.28.5' : '0.2.1-rc.3' }),
+        JSON.stringify({ name, version: name === 'pnpm' ? '11.28.5' : '0.4.0-rc.1' }),
       );
     await sealRuntime(root, {
       schemaVersion: 1,
       appVersion: '0.2.0-alpha.2',
-      dshVersion: '0.2.1-rc.3',
-      electronVersion: '44.7.0',
-      nodeVersion: '24.21.0',
+      dshVersion: '0.4.0-rc.1',
+      electronVersion: '44.11.5',
+      nodeVersion: '24.22.3',
       nodeAbi: '149',
       pnpmVersion: '11.28.5',
       lockSha256: 'fixture',
       platform: 'darwin',
       arch: 'arm64',
-      packages: { '@deepseek-ai/dsh': '0.2.1-rc.3', pnpm: '11.28.5' },
+      packages: { '@deepseek-ai/dsh': '0.4.0-rc.1', pnpm: '11.28.5' },
     });
     const target = { platform: 'darwin', arch: 'arm64' };
     await verifyRuntime(root, target);
