@@ -1,0 +1,31 @@
+# Git hooks (lefthook). Keep local checkpoints fast; CI owns full build verification.
+# Install: `node scripts/install-lefthook.mjs` (runs automatically via prepare).
+
+pre-commit:
+  jobs:
+    - name: whitespace (staged)
+      run: git diff --cached --check
+
+    - name: format (staged)
+      glob: '*.{ts,tsx,mts,cts,js,mjs,cjs}'
+      exclude:
+        - 'packages/*/lib/**'
+        - 'packages/plugin-devkit/templates/**'
+        - 'plugins/*/lib/**'
+        - 'tests/fixtures/query-plugin/lib/**'
+      run: pnpm exec oxlint --config .oxlintrc.format.json --fix --no-error-on-unmatched-pattern {staged_files}
+      stage_fixed: true
+
+    - name: lint (staged)
+      glob: '*.{ts,tsx,mts,cts,mjs}'
+      exclude:
+        - 'packages/*/lib/**'
+        - 'packages/plugin-devkit/templates/**'
+        - 'plugins/*/lib/**'
+        - 'tests/fixtures/query-plugin/lib/**'
+      run: pnpm exec oxlint --deny-warnings --no-error-on-unmatched-pattern {staged_files}
+
+pre-push:
+  jobs:
+    - name: check and publint
+      run: pnpm run check:fresh && pnpm run publint

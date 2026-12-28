@@ -21,6 +21,8 @@ allowBuilds:
   koffi: true
   # Persistent PTY backend used by DSH local terminal/subprocess plugins.
   node-pty: true
+  # Installs the platform-specific Git hook runner binary used by local pre-commit/pre-push checks.
+  lefthook: true
   # Optional peer of Vite 8; desktop and UI builds use Rolldown (tsdown/Vite), not esbuild.
   esbuild: false
   # Optional Squirrel.Windows helper pulled in by electron-builder; desktop builds do not use it.
