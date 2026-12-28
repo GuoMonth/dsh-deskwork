@@ -5,7 +5,7 @@
 | Task                                        | Guide                                                                       |
 | ------------------------------------------- | --------------------------------------------------------------------------- |
 | Install, configure a model and use websites | [User guide](preview.en.md)                                                 |
-| Read changes and download a release         | [0.2.3 release notes](releases/0.2.3.md#english)                            |
+| Read changes and download a release         | [0.3.0 release notes](releases/0.3.0.md#english)                            |
 | Develop the desktop app                     | [Contributing](../CONTRIBUTING.md)                                          |
 | Build a website plugin                      | [Devkit](../packages/plugin-devkit/README.en.md)                            |
 | Follow upcoming work                        | [Roadmap](roadmap.en.md)                                                    |
