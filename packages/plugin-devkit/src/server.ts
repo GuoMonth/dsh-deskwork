@@ -1,14 +1,14 @@
-import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import { z } from 'zod';
-import { developmentCapabilities, documents, readDocument, searchDocuments } from './catalog.ts';
+import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
+import { z } from 'zod'
+import { developmentCapabilities, documents, readDocument, searchDocuments } from './catalog.ts'
 
 export function createDocumentationServer(): McpServer {
   const server = new McpServer({
     name: 'deskwork-plugin-devkit',
     version: developmentCapabilities.version,
-  });
+  })
   for (const document of documents) {
-    const uri = `deskwork-docs://guide/${document.id}`;
+    const uri = `deskwork-docs://guide/${document.id}`
     server.registerResource(
       document.id,
       uri,
@@ -16,7 +16,7 @@ export function createDocumentationServer(): McpServer {
       async () => ({
         contents: [{ uri, mimeType: 'text/plain', text: await readDocument(document.id) }],
       }),
-    );
+    )
   }
   server.registerTool(
     'deskwork_development_info',
@@ -28,7 +28,7 @@ export function createDocumentationServer(): McpServer {
     () => ({
       content: [{ type: 'text', text: JSON.stringify({ ...developmentCapabilities, documents }) }],
     }),
-  );
+  )
   server.registerTool(
     'deskwork_read_document',
     {
@@ -38,7 +38,7 @@ export function createDocumentationServer(): McpServer {
     },
     async ({ id }) => {
       try {
-        return { content: [{ type: 'text' as const, text: await readDocument(id) }] };
+        return { content: [{ type: 'text' as const, text: await readDocument(id) }] }
       } catch (error: unknown) {
         return {
           isError: true,
@@ -48,10 +48,10 @@ export function createDocumentationServer(): McpServer {
               text: error instanceof Error ? error.message : 'Document unavailable',
             },
           ],
-        };
+        }
       }
     },
-  );
+  )
   server.registerTool(
     'deskwork_search_documents',
     {
@@ -62,6 +62,6 @@ export function createDocumentationServer(): McpServer {
     async ({ query }) => ({
       content: [{ type: 'text', text: JSON.stringify(await searchDocuments(query)) }],
     }),
-  );
-  return server;
+  )
+  return server
 }

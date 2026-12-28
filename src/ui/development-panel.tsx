@@ -1,67 +1,67 @@
-import { useI18n } from './locale.tsx';
-import { useEffect, useState } from 'react';
-import type { ReactElement } from 'react';
-import type { DevelopmentBridge, DevelopmentState } from '../core/development-contracts.ts';
-import type { Site } from '../core/contracts.ts';
+import { useI18n } from './locale.tsx'
+import { useEffect, useState } from 'react'
+import type { ReactElement } from 'react'
+import type { DevelopmentBridge, DevelopmentState } from '../core/development-contracts.ts'
+import type { Site } from '../core/contracts.ts'
 
 export function DevelopmentPanel({
   bridge,
   sites,
 }: {
-  bridge: DevelopmentBridge;
-  sites: readonly Site[];
+  bridge: DevelopmentBridge
+  sites: readonly Site[]
 }): ReactElement {
-  const t = useI18n();
+  const t = useI18n()
   const [state, setState] = useState<DevelopmentState>({
     connected: false,
     siteId: null,
     configuration: '',
-  });
-  const [siteId, setSiteId] = useState(sites[0]?.id ?? '');
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
-  const [copied, setCopied] = useState(false);
+  })
+  const [siteId, setSiteId] = useState(sites[0]?.id ?? '')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const [copied, setCopied] = useState(false)
   useEffect(() => {
-    let disposed = false;
+    let disposed = false
     const refresh = (): void => {
       void bridge
         .state()
         .then((value) => {
-          if (!disposed) setState(value);
+          if (!disposed) setState(value)
         })
         .catch((reason: unknown) => {
-          if (!disposed) setError(String(reason));
-        });
-    };
-    refresh();
-    const timer = setInterval(refresh, 1500);
+          if (!disposed) setError(String(reason))
+        })
+    }
+    refresh()
+    const timer = setInterval(refresh, 1500)
     return (): void => {
-      disposed = true;
-      clearInterval(timer);
-    };
-  }, [bridge]);
+      disposed = true
+      clearInterval(timer)
+    }
+  }, [bridge])
   async function connect(): Promise<void> {
-    setBusy(true);
-    setError('');
-    setCopied(false);
+    setBusy(true)
+    setError('')
+    setCopied(false)
     try {
-      setState(await bridge.start(siteId));
+      setState(await bridge.start(siteId))
     } catch (reason: unknown) {
-      setError(reason instanceof Error ? reason.message : String(reason));
+      setError(reason instanceof Error ? reason.message : String(reason))
     } finally {
-      setBusy(false);
+      setBusy(false)
     }
   }
   async function disconnect(): Promise<void> {
-    setBusy(true);
-    setError('');
+    setBusy(true)
+    setError('')
     try {
-      await bridge.stop();
-      setState(await bridge.state());
+      await bridge.stop()
+      setState(await bridge.state())
     } catch (reason: unknown) {
-      setError(String(reason));
+      setError(String(reason))
     } finally {
-      setBusy(false);
+      setBusy(false)
     }
   }
   return (
@@ -76,7 +76,7 @@ export function DevelopmentPanel({
         <>
           <p role="status">
             {t('Connected:')}
-            {sites.find((site) => site.id === state.siteId)?.name ?? t('Development website')}
+            {sites.find(site => site.id === state.siteId)?.name ?? t('Development website')}
             {t('. Switching tabs does not change the target.')}
           </p>
           <label>
@@ -94,11 +94,11 @@ export function DevelopmentPanel({
                 void navigator.clipboard
                   .writeText(state.configuration)
                   .then(() => {
-                    setCopied(true);
+                    setCopied(true)
                   })
                   .catch((reason: unknown) => {
-                    setError(String(reason));
-                  });
+                    setError(String(reason))
+                  })
               }}
             >
               {copied ? t('Copied') : t('Copy MCP configuration')}
@@ -106,7 +106,7 @@ export function DevelopmentPanel({
             <button
               disabled={busy}
               onClick={() => {
-                void disconnect();
+                void disconnect()
               }}
             >
               {t('Disconnect development session')}
@@ -126,12 +126,12 @@ export function DevelopmentPanel({
               aria-label={t('Development website')}
               value={siteId}
               onChange={(event) => {
-                setSiteId(event.target.value);
+                setSiteId(event.target.value)
               }}
               disabled={busy}
             >
               {!sites.length ? <option value="">{t('Add a website first')}</option> : null}
-              {sites.map((site) => (
+              {sites.map(site => (
                 <option key={site.id} value={site.id}>
                   {site.name}
                 </option>
@@ -140,9 +140,9 @@ export function DevelopmentPanel({
           </label>
           <button
             className="primary"
-            disabled={busy || !sites.some((site) => site.id === siteId)}
+            disabled={busy || !sites.some(site => site.id === siteId)}
             onClick={() => {
-              void connect();
+              void connect()
             }}
           >
             {t('Allow external AI to develop this website')}
@@ -151,5 +151,5 @@ export function DevelopmentPanel({
       )}
       {error ? <p role="alert">{t(error)}</p> : null}
     </section>
-  );
+  )
 }

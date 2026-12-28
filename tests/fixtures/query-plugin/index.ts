@@ -1,9 +1,9 @@
-import { readFileSync } from 'node:fs';
-import type {} from '@deepseek-ai/dsh-skill';
-import type { Context } from '@deepseek-ai/cordis';
-import type {} from '@deepseek-ai/dsh-tools';
-import type {} from '../../../packages/plugin-sdk/src/dsh.ts';
-export const inject = ['tools', 'skills', 'deskworkBrowser'];
+import { readFileSync } from 'node:fs'
+import type {} from '@deepseek-ai/dsh-skill'
+import type { Context } from '@deepseek-ai/cordis'
+import type {} from '@deepseek-ai/dsh-tools'
+import type {} from '../../../packages/plugin-sdk/src/dsh.ts'
+export const inject = ['tools', 'skills', 'deskworkBrowser']
 export function apply(ctx: Context): void {
   ctx.effect(() =>
     ctx.skills.register({
@@ -15,7 +15,7 @@ export function apply(ctx: Context): void {
         'utf8',
       ).replace(/^---\n[\s\S]*?\n---\n/, ''),
     }),
-  );
+  )
   ctx.effect(() =>
     ctx.tools.register({
       name: 'fixture_query',
@@ -28,21 +28,21 @@ export function apply(ctx: Context): void {
         ],
       },
       async execute(_args, exec) {
-        const client = ctx.deskworkBrowser.connect('deskwork-query-fixture', exec.signal);
-        let page = await client.observe();
-        const filter = page.elements.find((element) => element.name === 'Category');
-        if (!filter) throw new Error('Page changed: missing category filter');
-        if (filter.options) return JSON.stringify(filter.options);
+        const client = ctx.deskworkBrowser.connect('deskwork-query-fixture', exec.signal)
+        let page = await client.observe()
+        const filter = page.elements.find(element => element.name === 'Category')
+        if (!filter) throw new Error('Page changed: missing category filter')
+        if (filter.options) return JSON.stringify(filter.options)
         const action = await client.act(
           page,
           { kind: 'click', ref: filter.ref },
           'read',
           'Open category options',
-        );
-        if (action.status !== 'executed-observe-again') return JSON.stringify(action);
-        page = await client.observe();
-        return page.text;
+        )
+        if (action.status !== 'executed-observe-again') return JSON.stringify(action)
+        page = await client.observe()
+        return page.text
       },
     }),
-  );
+  )
 }

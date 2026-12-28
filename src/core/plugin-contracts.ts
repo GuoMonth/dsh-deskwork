@@ -1,22 +1,22 @@
-import { z } from 'zod';
+import { z } from 'zod'
 
 export const packageNameSchema = z
   .string()
   .max(214)
-  .regex(/^(?:@[a-z0-9._-]+\/)?[a-z0-9][a-z0-9._-]*$/);
+  .regex(/^(?:@[a-z0-9._-]+\/)?[a-z0-9][a-z0-9._-]*$/)
 export const installSourceSchema = z
   .string()
   .trim()
   .min(1)
   .max(1000)
   .refine(
-    (source) =>
+    source =>
       /^file:\/[^\r\n]+$/.test(source) ||
       /^(?:@[a-z0-9._-]+\/)?[a-z0-9][a-z0-9._-]*(?:@[a-zA-Z0-9.^~*+-]+)?$/.test(source) ||
       /^https:\/\/(?:github\.com|codeload\.github\.com)\/[^\s?#]+(?:[?#][^\s]*)?$/.test(source) ||
       /^github:[a-zA-Z0-9_.-]+\/[a-zA-Z0-9_.-]+(?:#[a-zA-Z0-9_./-]+)?$/.test(source),
     'Enter an npm package, GitHub URL or file:/ local plugin directory',
-  );
+  )
 export const installedPluginSchema = z
   .object({
     name: packageNameSchema,
@@ -31,8 +31,8 @@ export const installedPluginSchema = z
     enabled: z.boolean(),
     siteIds: z.array(z.string()).max(24),
   })
-  .strict();
-export type InstalledPlugin = z.infer<typeof installedPluginSchema>;
+  .strict()
+export type InstalledPlugin = z.infer<typeof installedPluginSchema>
 export const pluginLoadSchema = z
   .object({
     name: packageNameSchema,
@@ -46,8 +46,8 @@ export const pluginLoadSchema = z
         .strict(),
     ),
   })
-  .strict();
-export type PluginLoad = z.infer<typeof pluginLoadSchema>;
+  .strict()
+export type PluginLoad = z.infer<typeof pluginLoadSchema>
 export const pluginStateSchema = z
   .object({
     installed: z.array(installedPluginSchema),
@@ -58,8 +58,8 @@ export const pluginStateSchema = z
       .strict()
       .optional(),
   })
-  .strict();
-export type PluginState = z.infer<typeof pluginStateSchema>;
+  .strict()
+export type PluginState = z.infer<typeof pluginStateSchema>
 export const marketPluginSchema = z
   .object({
     name: z.string(),
@@ -68,8 +68,8 @@ export const marketPluginSchema = z
     description: z.string(),
     source: installSourceSchema,
   })
-  .strict();
-export type MarketPlugin = z.infer<typeof marketPluginSchema>;
+  .strict()
+export type MarketPlugin = z.infer<typeof marketPluginSchema>
 export const pluginCommandSchema = z.discriminatedUnion('action', [
   z
     .object({ action: z.literal('install'), source: installSourceSchema, trusted: z.literal(true) })
@@ -85,10 +85,10 @@ export const pluginCommandSchema = z.discriminatedUnion('action', [
       siteIds: installedPluginSchema.shape.siteIds,
     })
     .strict(),
-]);
-export type PluginCommand = z.infer<typeof pluginCommandSchema>;
+])
+export type PluginCommand = z.infer<typeof pluginCommandSchema>
 export interface PluginBridge {
-  state(): Promise<PluginState>;
-  search(query: string): Promise<MarketPlugin[]>;
-  command(command: PluginCommand): Promise<void>;
+  state(): Promise<PluginState>
+  search(query: string): Promise<MarketPlugin[]>
+  command(command: PluginCommand): Promise<void>
 }

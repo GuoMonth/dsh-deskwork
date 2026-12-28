@@ -1,4 +1,4 @@
-import { build } from 'esbuild';
+import { build } from 'esbuild'
 await build({
   entryPoints: ['tests/fixtures/native-approval.ts'],
   outfile: '.artifacts/native-approval/plugin.mjs',
@@ -7,7 +7,7 @@ await build({
   format: 'esm',
   packages: 'external',
   target: 'node24',
-});
+})
 await build({
   entryPoints: ['tests/fixtures/query-plugin/index.ts'],
   outfile: 'tests/fixtures/query-plugin/lib/index.js',
@@ -15,7 +15,7 @@ await build({
   platform: 'node',
   format: 'esm',
   target: 'node24',
-});
+})
 
 await build({
   entryPoints: ['tests/fixtures/query-plugin/install-check.ts'],
@@ -24,4 +24,4 @@ await build({
   platform: 'node',
   format: 'esm',
   target: 'node24',
-});
+})

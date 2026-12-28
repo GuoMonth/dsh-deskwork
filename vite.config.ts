@@ -1,9 +1,9 @@
-import { defineConfig } from 'vite';
-import react from '@vitejs/plugin-react';
-import { randomBytes } from 'node:crypto';
-import { resolve } from 'node:path';
+import { defineConfig } from 'vite'
+import react from '@vitejs/plugin-react'
+import { randomBytes } from 'node:crypto'
+import { resolve } from 'node:path'
 export default defineConfig(({ command }) => {
-  const nonce = randomBytes(18).toString('base64');
+  const nonce = randomBytes(18).toString('base64')
   return {
     plugins: [
       react(),
@@ -11,7 +11,7 @@ export default defineConfig(({ command }) => {
         name: 'development-script-nonce',
         apply: 'serve',
         transformIndexHtml(html): string {
-          return html.replace("script-src 'self'", `script-src 'self' 'nonce-${nonce}'`);
+          return html.replace("script-src 'self'", `script-src 'self' 'nonce-${nonce}'`)
         },
       },
     ],
@@ -34,5 +34,5 @@ export default defineConfig(({ command }) => {
       watch: { awaitWriteFinish: { stabilityThreshold: 100, pollInterval: 20 } },
     },
     build: { outDir: '../../dist/ui', emptyOutDir: true },
-  };
-});
+  }
+})

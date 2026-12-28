@@ -2,7 +2,7 @@
 
 English | [中文](./README.zh.md)
 
-Keep English as the default public documentation language. Maintain public README pairs together: `README.md` and `README.zh.md`, with links to each other and matching sections. Record reviewed content hashes with `node scripts/check-translations.ts --write`; `npm run docs:check` rejects stale pairs.
+Keep English as the default public documentation language. Maintain public README pairs together: `README.md` and `README.zh.md`, with links to each other and matching sections. Record reviewed content hashes with `node scripts/check-translations.ts --write`; `pnpm run docs:check` rejects stale pairs.
 
 Write release notes in `docs/releases/<version>.md` with `[English](#english) | [中文](#中文)`, English first, and complete sections for both languages. Describe delivered behavior, platform downloads, checksums, verification and real limitations. Keep the runtime's upstream prerelease status and macOS signing status accurate.
 

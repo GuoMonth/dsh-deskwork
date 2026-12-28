@@ -1,52 +1,52 @@
-import { useI18n, LocaleProvider } from './locale.tsx';
-import { AssistantMessage } from './assistant-message.tsx';
-import { PluginPanel } from './plugin-panel.tsx';
-import { useCallback, useEffect, useRef, useState } from 'react';
-import type { CSSProperties, ReactElement, ReactNode } from 'react';
+import { useI18n, LocaleProvider } from './locale.tsx'
+import { AssistantMessage } from './assistant-message.tsx'
+import { PluginPanel } from './plugin-panel.tsx'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import type { CSSProperties, ReactElement, ReactNode } from 'react'
 import type {
   DeskworkBridge,
   Site,
   WorkspaceCommand,
   WorkspaceSnapshot,
-} from '../core/contracts.ts';
-import { idleTask } from '../core/contracts.ts';
-import { Icon } from './icon.tsx';
-import { TaskCard } from './task-card.tsx';
-import { BrandMark } from './brand/mark.tsx';
+} from '../core/contracts.ts'
+import { idleTask } from '../core/contracts.ts'
+import { Icon } from './icon.tsx'
+import { TaskCard } from './task-card.tsx'
+import { BrandMark } from './brand/mark.tsx'
 
 type DialogState =
   | { kind: 'site'; site?: Site }
   | { kind: 'settings' }
   | { kind: 'commands' }
   | { kind: 'plugins' }
-  | null;
+  | null
 function Dialog({
   title,
   close,
   children,
 }: {
-  title: string;
-  close: () => void;
-  children: ReactNode;
+  title: string
+  close: () => void
+  children: ReactNode
 }): ReactElement {
-  const t = useI18n();
-  const ref = useRef<HTMLDialogElement>(null);
+  const t = useI18n()
+  const ref = useRef<HTMLDialogElement>(null)
   useEffect(() => {
-    const element = ref.current;
-    const previous = document.activeElement;
-    element?.showModal();
+    const element = ref.current
+    const previous = document.activeElement
+    element?.showModal()
     return (): void => {
-      element?.close();
-      if (previous instanceof HTMLElement) previous.focus();
-    };
-  }, []);
+      element?.close()
+      if (previous instanceof HTMLElement) previous.focus()
+    }
+  }, [])
   return (
     <dialog
       ref={ref}
       className="modal"
       onCancel={(event) => {
-        event.preventDefault();
-        close();
+        event.preventDefault()
+        close()
       }}
       aria-label={title}
     >
@@ -58,38 +58,38 @@ function Dialog({
       </div>
       {children}
     </dialog>
-  );
+  )
 }
 function SiteForm({
   site,
   save,
   remove,
 }: {
-  site?: Site;
-  save: (url: string, name: string) => Promise<void>;
-  remove: (() => Promise<void>) | undefined;
+  site?: Site
+  save: (url: string, name: string) => Promise<void>
+  remove: (() => Promise<void>) | undefined
 }): ReactElement {
-  const t = useI18n();
-  const [url, setUrl] = useState(site?.url ?? '');
-  const [name, setName] = useState(site?.name ?? '');
-  const [error, setError] = useState('');
-  const [busy, setBusy] = useState(false);
+  const t = useI18n()
+  const [url, setUrl] = useState(site?.url ?? '')
+  const [name, setName] = useState(site?.name ?? '')
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
   function run(action: () => Promise<void>): void {
-    setBusy(true);
-    setError('');
+    setBusy(true)
+    setError('')
     void action()
       .catch((reason: unknown) => {
-        setError(reason instanceof Error ? reason.message : String(reason));
+        setError(reason instanceof Error ? reason.message : String(reason))
       })
       .finally(() => {
-        setBusy(false);
-      });
+        setBusy(false)
+      })
   }
   return (
     <form
       onSubmit={(event) => {
-        event.preventDefault();
-        run(() => save(url.trim(), name.trim()));
+        event.preventDefault()
+        run(() => save(url.trim(), name.trim()))
       }}
     >
       <p className="muted">
@@ -101,7 +101,7 @@ function SiteForm({
           type="url"
           value={url}
           onChange={(event) => {
-            setUrl(event.target.value);
+            setUrl(event.target.value)
           }}
           placeholder="https://your-workplace.example"
           required
@@ -114,7 +114,7 @@ function SiteForm({
         <input
           value={name}
           onChange={(event) => {
-            setName(event.target.value);
+            setName(event.target.value)
           }}
           placeholder={t('For example: My business system')}
           maxLength={100}
@@ -130,38 +130,38 @@ function SiteForm({
           className="danger full"
           disabled={busy}
           onClick={() => {
-            run(remove);
+            run(remove)
           }}
         >
           {t('Remove this entry (keep website data)')}
         </button>
       ) : null}
     </form>
-  );
+  )
 }
 function ModelForm({
   bridge,
   preview,
   done,
 }: {
-  bridge: DeskworkBridge;
-  preview: boolean;
-  done: () => void;
+  bridge: DeskworkBridge
+  preview: boolean
+  done: () => void
 }): ReactElement {
-  const t = useI18n();
-  const [key, setKey] = useState('');
-  const [model, setModel] = useState('deepseek-v4-flash');
-  const [error, setError] = useState('');
+  const t = useI18n()
+  const [key, setKey] = useState('')
+  const [model, setModel] = useState('deepseek-v4-flash')
+  const [error, setError] = useState('')
   return (
     <form
       onSubmit={(event) => {
-        event.preventDefault();
+        event.preventDefault()
         void bridge
           .command({ type: 'settings', apiKey: key, model })
           .then(done)
           .catch((reason: unknown) => {
-            setError(String(reason));
-          });
+            setError(String(reason))
+          })
       }}
     >
       <p className="muted">
@@ -174,7 +174,7 @@ function ModelForm({
         <input
           value={model}
           onChange={(event) => {
-            setModel(event.target.value);
+            setModel(event.target.value)
           }}
           required
         />
@@ -185,7 +185,7 @@ function ModelForm({
           type="password"
           value={key}
           onChange={(event) => {
-            setKey(event.target.value);
+            setKey(event.target.value)
           }}
           autoComplete="off"
           required
@@ -194,62 +194,62 @@ function ModelForm({
       {error ? <p role="alert">{t(error)}</p> : null}
       <button className="primary full">{t('Save model settings')}</button>
     </form>
-  );
+  )
 }
 export function WorkspaceApp({ bridge }: { bridge: DeskworkBridge }): ReactElement {
-  const [snapshot, setSnapshot] = useState<WorkspaceSnapshot>();
-  const t = useI18n(snapshot?.workspace.locale);
-  const [mode, setMode] = useState<'copilot' | 'agent'>('copilot');
-  const [sidebar, setSidebar] = useState(true);
-  const [panelWidth, setPanelWidth] = useState(400);
-  const [dragging, setDragging] = useState(false);
-  const [dialog, setDialog] = useState<DialogState>(null);
-  const [error, setError] = useState('');
-  const [drafts, setDrafts] = useState<Record<string, string>>({});
-  const viewport = useRef<HTMLDivElement>(null);
-  const input = useRef<HTMLTextAreaElement>(null);
-  const conversation = useRef<HTMLDivElement>(null);
-  const followMessages = useRef(true);
+  const [snapshot, setSnapshot] = useState<WorkspaceSnapshot>()
+  const t = useI18n(snapshot?.workspace.locale)
+  const [mode, setMode] = useState<'copilot' | 'agent'>('copilot')
+  const [sidebar, setSidebar] = useState(true)
+  const [panelWidth, setPanelWidth] = useState(400)
+  const [dragging, setDragging] = useState(false)
+  const [dialog, setDialog] = useState<DialogState>(null)
+  const [error, setError] = useState('')
+  const [drafts, setDrafts] = useState<Record<string, string>>({})
+  const viewport = useRef<HTMLDivElement>(null)
+  const input = useRef<HTMLTextAreaElement>(null)
+  const conversation = useRef<HTMLDivElement>(null)
+  const followMessages = useRef(true)
   const report = useCallback((reason: unknown) => {
-    setError(reason instanceof Error ? reason.message : String(reason));
-  }, []);
+    setError(reason instanceof Error ? reason.message : String(reason))
+  }, [])
   const sendCommand = useCallback(
     (command: WorkspaceCommand) => {
-      setError('');
-      void bridge.command(command).catch(report);
+      setError('')
+      void bridge.command(command).catch(report)
     },
     [bridge, report],
-  );
+  )
   useEffect(() => {
-    document.documentElement.lang = snapshot?.workspace.locale === 'zh' ? 'zh-CN' : 'en';
-  }, [snapshot?.workspace.locale]);
+    document.documentElement.lang = snapshot?.workspace.locale === 'zh' ? 'zh-CN' : 'en'
+  }, [snapshot?.workspace.locale])
   useEffect(() => {
-    let alive = true;
+    let alive = true
     const unsubscribe = bridge.subscribe((state) => {
-      if (alive) setSnapshot(state);
-    });
+      if (alive) setSnapshot(state)
+    })
     void bridge
       .snapshot()
       .then((state) => {
-        if (alive) setSnapshot(state);
+        if (alive) setSnapshot(state)
       })
-      .catch(report);
+      .catch(report)
     return (): void => {
-      alive = false;
-      unsubscribe();
-    };
-  }, [bridge, report]);
-  const site = snapshot?.workspace.sites.find((entry) => entry.id === snapshot.activeSiteId);
-  const context = snapshot?.contexts.find((entry) => entry.siteId === site?.id);
-  const task = context?.task ?? idleTask();
-  const prompt = site ? (drafts[site.id] ?? '') : '';
-  const modalOpen = dialog !== null;
-  const hasSite = Boolean(site);
+      alive = false
+      unsubscribe()
+    }
+  }, [bridge, report])
+  const site = snapshot?.workspace.sites.find(entry => entry.id === snapshot.activeSiteId)
+  const context = snapshot?.contexts.find(entry => entry.siteId === site?.id)
+  const task = context?.task ?? idleTask()
+  const prompt = site ? (drafts[site.id] ?? '') : ''
+  const modalOpen = dialog !== null
+  const hasSite = Boolean(site)
   useEffect(() => {
-    const element = viewport.current;
-    if (!element) return;
+    const element = viewport.current
+    if (!element) return
     const update = (): void => {
-      const rect = element.getBoundingClientRect();
+      const rect = element.getBoundingClientRect()
       void bridge
         .command({
           type: 'layout',
@@ -261,70 +261,70 @@ export function WorkspaceApp({ bridge }: { bridge: DeskworkBridge }): ReactEleme
             height: Math.round(rect.height),
           },
         })
-        .catch(report);
-    };
-    const observer = new ResizeObserver(update);
-    observer.observe(element);
-    update();
+        .catch(report)
+    }
+    const observer = new ResizeObserver(update)
+    observer.observe(element)
+    update()
     return (): void => {
-      observer.disconnect();
-    };
-  }, [bridge, report, mode, modalOpen, dragging, hasSite, snapshot?.activeSiteId]);
+      observer.disconnect()
+    }
+  }, [bridge, report, mode, modalOpen, dragging, hasSite, snapshot?.activeSiteId])
   useEffect(() => {
-    followMessages.current = true;
-  }, [site?.id, task.id]);
+    followMessages.current = true
+  }, [site?.id, task.id])
   useEffect(() => {
     if (followMessages.current)
       conversation.current?.scrollTo({
         top: context?.messages.length ? conversation.current.scrollHeight : 0,
         behavior: 'instant',
-      });
-  }, [site?.id, task.id, context?.messages.length, context?.messages.at(-1)?.text, task.status]);
+      })
+  }, [site?.id, task.id, context?.messages.length, context?.messages.at(-1)?.text, task.status])
   useEffect(() => {
     const key = (event: KeyboardEvent): void => {
-      if (!(event.metaKey || event.ctrlKey)) return;
+      if (!(event.metaKey || event.ctrlKey)) return
       if (event.key.toLowerCase() === 'b') {
-        event.preventDefault();
-        setSidebar((value) => !value);
+        event.preventDefault()
+        setSidebar(value => !value)
       }
       if (event.key.toLowerCase() === 'l') {
-        event.preventDefault();
-        input.current?.focus();
+        event.preventDefault()
+        input.current?.focus()
       }
       if (event.key.toLowerCase() === 'p' && event.shiftKey) {
-        event.preventDefault();
-        setDialog({ kind: 'commands' });
+        event.preventDefault()
+        setDialog({ kind: 'commands' })
       }
-    };
-    window.addEventListener('keydown', key);
+    }
+    window.addEventListener('keydown', key)
     return (): void => {
-      window.removeEventListener('keydown', key);
-    };
-  }, []);
+      window.removeEventListener('keydown', key)
+    }
+  }, [])
   if (!snapshot)
     return (
       <main className="loading">
         {t('Opening Deskwork…')}
         {error ? <p role="alert">{t(error)}</p> : null}
       </main>
-    );
-  const busy = Boolean(snapshot.runningSiteId);
+    )
+  const busy = Boolean(snapshot.runningSiteId)
   function submit(): void {
-    if (!site || !prompt.trim() || busy) return;
-    const text = prompt;
-    setError('');
+    if (!site || !prompt.trim() || busy) return
+    const text = prompt
+    setError('')
     void bridge
       .command({ type: 'send', tabId: site.id, text })
       .then(() => {
-        setDrafts((values) => ({ ...values, [site.id]: '' }));
+        setDrafts(values => ({ ...values, [site.id]: '' }))
       })
-      .catch(report);
+      .catch(report)
   }
   function setPrompt(value: string): void {
-    if (site) setDrafts((values) => ({ ...values, [site.id]: value }));
+    if (site) setDrafts(values => ({ ...values, [site.id]: value }))
   }
-  const ownPages = snapshot.pages.filter((page) => page.siteId === site?.id);
-  const currentPage = ownPages.find((page) => page.selected) ?? ownPages[0];
+  const ownPages = snapshot.pages.filter(page => page.siteId === site?.id)
+  const currentPage = ownPages.find(page => page.selected) ?? ownPages[0]
   return (
     <LocaleProvider locale={snapshot.workspace.locale}>
       <div
@@ -345,7 +345,7 @@ export function WorkspaceApp({ bridge }: { bridge: DeskworkBridge }): ReactEleme
             }
             aria-expanded={sidebar}
             onClick={() => {
-              setSidebar((value) => !value);
+              setSidebar(value => !value)
             }}
           >
             <Icon name="sidebar" />
@@ -354,7 +354,7 @@ export function WorkspaceApp({ bridge }: { bridge: DeskworkBridge }): ReactEleme
           <button
             className="command-trigger"
             onClick={() => {
-              setDialog({ kind: 'commands' });
+              setDialog({ kind: 'commands' })
             }}
           >
             <Icon name="search" size={14} />
@@ -377,13 +377,13 @@ export function WorkspaceApp({ bridge }: { bridge: DeskworkBridge }): ReactEleme
                 <span>{snapshot.workspace.sites.length}</span>
               </div>
               <nav aria-label={t('Website navigation')}>
-                {snapshot.workspace.sites.map((entry) => (
+                {snapshot.workspace.sites.map(entry => (
                   <button
                     key={entry.id}
                     className={`nav-entry ${site?.id === entry.id ? 'selected' : ''}`}
                     title={entry.name}
                     onClick={() => {
-                      sendCommand({ type: 'select-site', siteId: entry.id });
+                      sendCommand({ type: 'select-site', siteId: entry.id })
                     }}
                   >
                     <Icon name="link" size={16} />
@@ -395,7 +395,7 @@ export function WorkspaceApp({ bridge }: { bridge: DeskworkBridge }): ReactEleme
               <button
                 className="add-entry"
                 onClick={() => {
-                  setDialog({ kind: 'site' });
+                  setDialog({ kind: 'site' })
                 }}
               >
                 <Icon name="plus" size={16} />
@@ -404,7 +404,7 @@ export function WorkspaceApp({ bridge }: { bridge: DeskworkBridge }): ReactEleme
               <div className="sidebar-bottom">
                 <button
                   onClick={() => {
-                    setDialog({ kind: 'plugins' });
+                    setDialog({ kind: 'plugins' })
                   }}
                 >
                   <Icon name="grid" />
@@ -412,7 +412,7 @@ export function WorkspaceApp({ bridge }: { bridge: DeskworkBridge }): ReactEleme
                 </button>
                 <button
                   onClick={() => {
-                    setDialog({ kind: 'settings' });
+                    setDialog({ kind: 'settings' })
                   }}
                 >
                   <Icon name="settings" />
@@ -428,25 +428,25 @@ export function WorkspaceApp({ bridge }: { bridge: DeskworkBridge }): ReactEleme
                 role="tablist"
                 aria-label={t('Pinned websites')}
                 onKeyDown={(event) => {
-                  if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+                  if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return
                   const tabs = Array.from(
                     event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]'),
-                  );
-                  const index = tabs.findIndex((tab) => tab === event.target);
-                  if (index < 0) return;
-                  event.preventDefault();
+                  )
+                  const index = tabs.findIndex(tab => tab === event.target)
+                  if (index < 0) return
+                  event.preventDefault()
                   const next =
                     event.key === 'Home'
                       ? 0
                       : event.key === 'End'
                         ? tabs.length - 1
                         : (index + (event.key === 'ArrowRight' ? 1 : -1) + tabs.length) %
-                          tabs.length;
-                  tabs[next]?.focus();
-                  tabs[next]?.click();
+                          tabs.length
+                  tabs[next]?.focus()
+                  tabs[next]?.click()
                 }}
               >
-                {snapshot.workspace.sites.map((entry) => (
+                {snapshot.workspace.sites.map(entry => (
                   <button
                     role="tab"
                     aria-selected={site?.id === entry.id}
@@ -455,7 +455,7 @@ export function WorkspaceApp({ bridge }: { bridge: DeskworkBridge }): ReactEleme
                     className={site?.id === entry.id ? 'active' : ''}
                     key={entry.id}
                     onClick={() => {
-                      sendCommand({ type: 'select-site', siteId: entry.id });
+                      sendCommand({ type: 'select-site', siteId: entry.id })
                     }}
                   >
                     <span className="site-glyph" aria-hidden="true">
@@ -469,7 +469,7 @@ export function WorkspaceApp({ bridge }: { bridge: DeskworkBridge }): ReactEleme
                 className="icon-button add-tab"
                 aria-label={t('Add pinned website')}
                 onClick={() => {
-                  setDialog({ kind: 'site' });
+                  setDialog({ kind: 'site' })
                 }}
               >
                 <Icon name="plus" size={16} />
@@ -479,7 +479,7 @@ export function WorkspaceApp({ bridge }: { bridge: DeskworkBridge }): ReactEleme
                   aria-pressed={mode === 'copilot'}
                   className={mode === 'copilot' ? 'active' : ''}
                   onClick={() => {
-                    setMode('copilot');
+                    setMode('copilot')
                   }}
                 >
                   Copilot
@@ -488,7 +488,7 @@ export function WorkspaceApp({ bridge }: { bridge: DeskworkBridge }): ReactEleme
                   aria-pressed={mode === 'agent'}
                   className={mode === 'agent' ? 'active' : ''}
                   onClick={() => {
-                    setMode('agent');
+                    setMode('agent')
                   }}
                 >
                   Agent
@@ -511,7 +511,7 @@ export function WorkspaceApp({ bridge }: { bridge: DeskworkBridge }): ReactEleme
                       className="icon-button"
                       aria-label={t('Refresh website')}
                       onClick={() => {
-                        sendCommand({ type: 'reload', siteId: site.id });
+                        sendCommand({ type: 'reload', siteId: site.id })
                       }}
                     >
                       <Icon name="refresh" size={15} />
@@ -520,21 +520,21 @@ export function WorkspaceApp({ bridge }: { bridge: DeskworkBridge }): ReactEleme
                       className="icon-button"
                       aria-label={t('Website settings')}
                       onClick={() => {
-                        setDialog({ kind: 'site', site });
+                        setDialog({ kind: 'site', site })
                       }}
                     >
                       <Icon name="settings" size={15} />
                     </button>
                   </div>
                 ) : null}
-                {ownPages.some((page) => page.popup) ? (
+                {ownPages.some(page => page.popup) ? (
                   <div className="page-list">
-                    {ownPages.map((page) => (
+                    {ownPages.map(page => (
                       <span key={page.id}>
                         <button
                           aria-pressed={page.selected ?? false}
                           onClick={() => {
-                            sendCommand({ type: 'select-page', pageId: page.id });
+                            sendCommand({ type: 'select-page', pageId: page.id })
                           }}
                         >
                           {page.title || t('Page')}
@@ -543,7 +543,7 @@ export function WorkspaceApp({ bridge }: { bridge: DeskworkBridge }): ReactEleme
                           <button
                             aria-label={t(`Close ${page.title}`)}
                             onClick={() => {
-                              sendCommand({ type: 'close-page', pageId: page.id });
+                              sendCommand({ type: 'close-page', pageId: page.id })
                             }}
                           >
                             ×
@@ -569,7 +569,7 @@ export function WorkspaceApp({ bridge }: { bridge: DeskworkBridge }): ReactEleme
                       <button
                         className="primary"
                         onClick={() => {
-                          setDialog({ kind: 'site' });
+                          setDialog({ kind: 'site' })
                         }}
                       >
                         <Icon name="plus" />
@@ -604,26 +604,26 @@ export function WorkspaceApp({ bridge }: { bridge: DeskworkBridge }): ReactEleme
                   aria-valuenow={panelWidth}
                   onKeyDown={(event) => {
                     if (event.key === 'ArrowLeft')
-                      setPanelWidth((value) => Math.min(600, value + 20));
+                      setPanelWidth(value => Math.min(600, value + 20))
                     if (event.key === 'ArrowRight')
-                      setPanelWidth((value) => Math.max(340, value - 20));
+                      setPanelWidth(value => Math.max(340, value - 20))
                   }}
                   onPointerDown={(event) => {
-                    event.currentTarget.setPointerCapture(event.pointerId);
-                    setDragging(true);
+                    event.currentTarget.setPointerCapture(event.pointerId)
+                    setDragging(true)
                   }}
                   onPointerMove={(event) => {
                     if (event.currentTarget.hasPointerCapture(event.pointerId))
                       setPanelWidth(
                         Math.min(600, Math.max(340, window.innerWidth - event.clientX)),
-                      );
+                      )
                   }}
                   onPointerUp={(event) => {
-                    event.currentTarget.releasePointerCapture(event.pointerId);
-                    setDragging(false);
+                    event.currentTarget.releasePointerCapture(event.pointerId)
+                    setDragging(false)
                   }}
                   onLostPointerCapture={() => {
-                    setDragging(false);
+                    setDragging(false)
                   }}
                 />
               ) : null}
@@ -637,7 +637,7 @@ export function WorkspaceApp({ bridge }: { bridge: DeskworkBridge }): ReactEleme
                     {mode === 'agent' ? (
                       <button
                         onClick={() => {
-                          setMode('copilot');
+                          setMode('copilot')
                         }}
                       >
                         {t('View page')}
@@ -648,7 +648,7 @@ export function WorkspaceApp({ bridge }: { bridge: DeskworkBridge }): ReactEleme
                       aria-label={t('New task')}
                       disabled={!site || (busy && snapshot.runningSiteId === site.id)}
                       onClick={() => {
-                        if (site) sendCommand({ type: 'new-task', siteId: site.id });
+                        if (site) sendCommand({ type: 'new-task', siteId: site.id })
                       }}
                     >
                       <Icon name="plus" />
@@ -668,9 +668,9 @@ export function WorkspaceApp({ bridge }: { bridge: DeskworkBridge }): ReactEleme
                   className="conversation"
                   ref={conversation}
                   onScroll={(event) => {
-                    const element = event.currentTarget;
+                    const element = event.currentTarget
                     followMessages.current =
-                      element.scrollHeight - element.scrollTop - element.clientHeight < 48;
+                      element.scrollHeight - element.scrollTop - element.clientHeight < 48
                   }}
                 >
                   {!context?.messages.length ? (
@@ -689,12 +689,12 @@ export function WorkspaceApp({ bridge }: { bridge: DeskworkBridge }): ReactEleme
                           {[
                             t('Show me what is on the current page'),
                             t('Help me find items that need attention'),
-                          ].map((text) => (
+                          ].map(text => (
                             <button
                               key={text}
                               onClick={() => {
-                                setPrompt(text);
-                                input.current?.focus();
+                                setPrompt(text)
+                                input.current?.focus()
                               }}
                             >
                               <Icon name="chevron" size={14} />
@@ -713,7 +713,7 @@ export function WorkspaceApp({ bridge }: { bridge: DeskworkBridge }): ReactEleme
                           )}
                         </p>
                       ) : null}
-                      {context.messages.map((message) => (
+                      {context.messages.map(message => (
                         <article key={message.id} className={`message ${message.role}`}>
                           <small>{message.role === 'user' ? t('You') : 'DSH'}</small>
                           {message.role === 'assistant' ? (
@@ -736,10 +736,10 @@ export function WorkspaceApp({ bridge }: { bridge: DeskworkBridge }): ReactEleme
                     task={task}
                     confirm={(id) => {
                       if (site)
-                        sendCommand({ type: 'confirm', siteId: site.id, confirmationId: id });
+                        sendCommand({ type: 'confirm', siteId: site.id, confirmationId: id })
                     }}
                     resolve={(outcome) => {
-                      if (site) sendCommand({ type: 'resolve-result', siteId: site.id, outcome });
+                      if (site) sendCommand({ type: 'resolve-result', siteId: site.id, outcome })
                     }}
                   />
                 </div>
@@ -750,7 +750,7 @@ export function WorkspaceApp({ bridge }: { bridge: DeskworkBridge }): ReactEleme
                       <button
                         aria-label={t('Dismiss error')}
                         onClick={() => {
-                          setError('');
+                          setError('')
                         }}
                       >
                         ×
@@ -763,7 +763,7 @@ export function WorkspaceApp({ bridge }: { bridge: DeskworkBridge }): ReactEleme
                       <button
                         onClick={() => {
                           if (snapshot.runningSiteId)
-                            sendCommand({ type: 'select-site', siteId: snapshot.runningSiteId });
+                            sendCommand({ type: 'select-site', siteId: snapshot.runningSiteId })
                         }}
                       >
                         {t('View task')}
@@ -774,7 +774,7 @@ export function WorkspaceApp({ bridge }: { bridge: DeskworkBridge }): ReactEleme
                     <button
                       className="stop-button"
                       onClick={() => {
-                        sendCommand({ type: 'stop', siteId: site.id });
+                        sendCommand({ type: 'stop', siteId: site.id })
                       }}
                     >
                       <Icon name="stop" size={14} />
@@ -785,7 +785,7 @@ export function WorkspaceApp({ bridge }: { bridge: DeskworkBridge }): ReactEleme
                     <button
                       className="resume-button"
                       onClick={() => {
-                        sendCommand({ type: 'resume', siteId: site.id });
+                        sendCommand({ type: 'resume', siteId: site.id })
                       }}
                     >
                       {task.status === 'verifying'
@@ -796,8 +796,8 @@ export function WorkspaceApp({ bridge }: { bridge: DeskworkBridge }): ReactEleme
                   <form
                     className="composer"
                     onSubmit={(event) => {
-                      event.preventDefault();
-                      submit();
+                      event.preventDefault()
+                      submit()
                     }}
                   >
                     <textarea
@@ -811,7 +811,7 @@ export function WorkspaceApp({ bridge }: { bridge: DeskworkBridge }): ReactEleme
                       value={prompt}
                       disabled={!site || busy}
                       onChange={(event) => {
-                        setPrompt(event.target.value);
+                        setPrompt(event.target.value)
                       }}
                       onKeyDown={(event) => {
                         if (
@@ -819,8 +819,8 @@ export function WorkspaceApp({ bridge }: { bridge: DeskworkBridge }): ReactEleme
                           !event.shiftKey &&
                           !event.nativeEvent.isComposing
                         ) {
-                          event.preventDefault();
-                          submit();
+                          event.preventDefault()
+                          submit()
                         }
                       }}
                     />
@@ -829,7 +829,7 @@ export function WorkspaceApp({ bridge }: { bridge: DeskworkBridge }): ReactEleme
                         type="button"
                         className="model-button"
                         onClick={() => {
-                          setDialog({ kind: 'settings' });
+                          setDialog({ kind: 'settings' })
                         }}
                       >
                         <span className="status-dot" />
@@ -880,7 +880,7 @@ export function WorkspaceApp({ bridge }: { bridge: DeskworkBridge }): ReactEleme
                     : t('Commands')
             }
             close={() => {
-              setDialog(null);
+              setDialog(null)
             }}
           >
             {dialog.kind === 'site' ? (
@@ -891,16 +891,16 @@ export function WorkspaceApp({ bridge }: { bridge: DeskworkBridge }): ReactEleme
                     dialog.site
                       ? { type: 'edit-site', siteId: dialog.site.id, url, name }
                       : { type: 'add-site', url, name },
-                  );
-                  setDialog(null);
+                  )
+                  setDialog(null)
                 }}
                 remove={
                   dialog.site
                     ? async (): Promise<void> => {
-                        if (dialog.site)
-                          await bridge.command({ type: 'remove-site', siteId: dialog.site.id });
-                        setDialog(null);
-                      }
+                      if (dialog.site)
+                        await bridge.command({ type: 'remove-site', siteId: dialog.site.id })
+                      setDialog(null)
+                    }
                     : undefined
                 }
               />
@@ -918,9 +918,9 @@ export function WorkspaceApp({ bridge }: { bridge: DeskworkBridge }): ReactEleme
                     aria-label={t('Language')}
                     value={snapshot.workspace.languagePreference}
                     onChange={(event) => {
-                      const preference = event.target.value;
+                      const preference = event.target.value
                       if (preference === 'system' || preference === 'en' || preference === 'zh')
-                        sendCommand({ type: 'language', preference });
+                        sendCommand({ type: 'language', preference })
                     }}
                   >
                     <option value="system">{t('System')}</option>
@@ -932,7 +932,7 @@ export function WorkspaceApp({ bridge }: { bridge: DeskworkBridge }): ReactEleme
                   bridge={bridge}
                   preview={snapshot.preview}
                   done={() => {
-                    setDialog(null);
+                    setDialog(null)
                   }}
                 />
               </>
@@ -940,30 +940,30 @@ export function WorkspaceApp({ bridge }: { bridge: DeskworkBridge }): ReactEleme
               <div className="command-list">
                 <button
                   onClick={() => {
-                    setDialog({ kind: 'site' });
+                    setDialog({ kind: 'site' })
                   }}
                 >
                   {t('Add website')}
                 </button>
                 <button
                   onClick={() => {
-                    setMode('copilot');
-                    setDialog(null);
+                    setMode('copilot')
+                    setDialog(null)
                   }}
                 >
                   {t('Switch to Copilot')}
                 </button>
                 <button
                   onClick={() => {
-                    setMode('agent');
-                    setDialog(null);
+                    setMode('agent')
+                    setDialog(null)
                   }}
                 >
                   {t('Switch to Agent')}
                 </button>
                 <button
                   onClick={() => {
-                    setDialog({ kind: 'settings' });
+                    setDialog({ kind: 'settings' })
                   }}
                 >
                   {t('Configure model connection')}
@@ -974,5 +974,5 @@ export function WorkspaceApp({ bridge }: { bridge: DeskworkBridge }): ReactEleme
         ) : null}
       </div>
     </LocaleProvider>
-  );
+  )
 }

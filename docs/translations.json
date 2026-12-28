@@ -1,11 +1,11 @@
 {
   "README": {
-    "en": "e10fc9df85394aca962ccd9caacd3060fca22ff87a7e54fa8545982fbb03866c",
-    "zh": "38f7c07bc5e59513bce2e2d51f75dec620fe296ffb645b8f93cae9786981e50e"
+    "en": "1c10837dffcd36f262ec6833d1d2260e2b5566d59b31af159d72c391cc01fbe9",
+    "zh": "f9c2681edca7c7e1ec9701b76df4550af4b5b2d8dedcbb8caab9b635d840f845"
   },
   "docs/releases/README": {
-    "en": "757a9ba29035b01920a6fa2384c4de44b902601a4908afbac2eea2f4f6035db3",
-    "zh": "30b1278c9e29c4d76ef870e9c418ce881483f6814e91074147363d556da40e27"
+    "en": "45ed8a7f3d8ba8941cbdacce6361ef86466d7cab7a4ad4b702be88e0a2f84695",
+    "zh": "30799d5018a3e77d57da1862da85c6980dffc7d9e24bd3823a3499e922c7ef7a"
   },
   "docs/README": {
     "en": "993338608cf817378ec80942304c592073b24b8cb382f0a991b3bbe749958fcf",
@@ -24,8 +24,8 @@
     "zh": "99c3af75b288b70d35f213d69a9177ea84a07275a6a089ada901abcdcf7aa847"
   },
   "packages/plugin-devkit/README": {
-    "en": "50de65ea755bbe93d00b7c38d1b47ae4a6d681be5ac414f753dd10e0d97084a4",
-    "zh": "884538699ed975f6017f4421c84d51603ded8d9ae0d1d7aa02dcc69fb4629238"
+    "en": "393b5a8db12e2c48e866521d08a3c699202208b08cfb4851ca0f92f3a591fe35",
+    "zh": "3fa563f509993880eeaecc5cfc5a2a5f7615f51516ecbd77baf3402551899bad"
   },
   "packages/plugin-devkit/docs/workflow": {
     "en": "502d9dc2ae471b1c9d5757b6c490ac8acc49027c988f0a2801eb473d279e865b",

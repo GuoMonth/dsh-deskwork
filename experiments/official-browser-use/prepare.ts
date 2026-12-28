@@ -1,10 +1,10 @@
-import { execFile } from 'node:child_process';
-import { mkdir, writeFile } from 'node:fs/promises';
-import { resolve, join } from 'node:path';
-import { promisify } from 'node:util';
+import { execFile } from 'node:child_process'
+import { mkdir, writeFile } from 'node:fs/promises'
+import { resolve, join } from 'node:path'
+import { promisify } from 'node:util'
 
-const directory = resolve('.artifacts/official-dsh');
-await mkdir(directory, { recursive: true });
+const directory = resolve('.artifacts/official-dsh')
+await mkdir(directory, { recursive: true })
 await writeFile(
   join(directory, 'package.json'),
   JSON.stringify(
@@ -17,17 +17,17 @@ await writeFile(
           '@deepseek-ai/dsh',
           '@deepseek-ai/dsh-browser-use',
           '@deepseek-ai/dsh-experimental-browser-use-playwright-mcp',
-        ].map((name) => [name, '0.4.0-rc.1']),
+        ].map(name => [name, '0.4.0-rc.1']),
       ),
     },
     null,
     2,
   ) + '\n',
-);
+)
 const result = await promisify(execFile)(
   'npm',
   ['install', '--prefix', directory, '--no-audit', '--no-fund'],
   { timeout: 120000, maxBuffer: 2 * 1024 * 1024 },
-);
-await writeFile(resolve('.artifacts/official-install.log'), result.stdout + result.stderr);
-console.log('Official DSH and browser provider prepared in .artifacts/official-dsh.');
+)
+await writeFile(resolve('.artifacts/official-install.log'), result.stdout + result.stderr)
+console.log('Official DSH and browser provider prepared in .artifacts/official-dsh.')

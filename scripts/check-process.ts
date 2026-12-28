@@ -1,18 +1,18 @@
 export interface CheckTask {
-  readonly name: string;
-  readonly arguments: readonly string[];
-  readonly environment?: NodeJS.ProcessEnv;
+  readonly name: string
+  readonly arguments: readonly string[]
+  readonly environment?: NodeJS.ProcessEnv
 }
 
 export interface CheckResult {
-  readonly name: string;
-  readonly passed: boolean;
-  readonly output: string;
-  readonly milliseconds: number;
+  readonly name: string
+  readonly passed: boolean
+  readonly output: string
+  readonly milliseconds: number
 }
 
 export function runCheck(task: CheckTask): Promise<CheckResult> {
-  const startedAt = performance.now();
+  const startedAt = performance.now()
   return new Promise((resolve) => {
     execFile(
       process.execPath,
@@ -29,9 +29,9 @@ export function runCheck(task: CheckTask): Promise<CheckResult> {
           passed: error === null,
           output: stdout + stderr || error?.message || '',
           milliseconds: Math.round(performance.now() - startedAt),
-        });
+        })
       },
-    );
-  });
+    )
+  })
 }
-import { execFile } from 'node:child_process';
+import { execFile } from 'node:child_process'

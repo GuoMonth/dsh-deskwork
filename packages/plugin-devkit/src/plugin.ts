@@ -1,14 +1,14 @@
-import type { Context } from '@deepseek-ai/cordis';
-import type {} from '@deepseek-ai/dsh-skill';
-import type {} from '@deepseek-ai/dsh-tools';
-import { z } from 'zod';
-import { documents, readDocument, searchDocuments } from './catalog.ts';
+import type { Context } from '@deepseek-ai/cordis'
+import type {} from '@deepseek-ai/dsh-skill'
+import type {} from '@deepseek-ai/dsh-tools'
+import { z } from 'zod'
+import { documents, readDocument, searchDocuments } from './catalog.ts'
 
-export const name = 'deskwork-plugin-development';
-export const inject = ['skills', 'tools'];
+export const name = 'deskwork-plugin-development'
+export const inject = ['skills', 'tools']
 
 export async function apply(ctx: Context): Promise<void> {
-  const skill = await readDocument('skill');
+  const skill = await readDocument('skill')
   ctx.effect(() =>
     ctx.skills.register({
       name: 'develop-deskwork-plugin',
@@ -17,11 +17,11 @@ export async function apply(ctx: Context): Promise<void> {
       source: 'bundled',
       content: skill.replace(/^---\n[\s\S]*?\n---\n/, ''),
     }),
-  );
+  )
   ctx.effect(() =>
     ctx.tools.register({
       name: 'deskwork_developer_docs',
-      description: `Read development guides by ID (${documents.map((entry) => entry.id).join(', ')}), or search with query.`,
+      description: `Read development guides by ID (${documents.map(entry => entry.id).join(', ')}), or search with query.`,
       parameters: {
         type: 'object',
         properties: { id: { type: 'string' }, query: { type: 'string' } },
@@ -40,11 +40,11 @@ export async function apply(ctx: Context): Promise<void> {
             query: z.string().trim().min(1).max(120).optional(),
           })
           .strict()
-          .parse(args);
-        if (input.id) return readDocument(input.id);
-        if (input.query) return JSON.stringify(await searchDocuments(input.query));
-        return JSON.stringify(documents);
+          .parse(args)
+        if (input.id) return readDocument(input.id)
+        if (input.query) return JSON.stringify(await searchDocuments(input.query))
+        return JSON.stringify(documents)
       },
     }),
-  );
+  )
 }

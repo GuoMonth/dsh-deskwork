@@ -1,8 +1,8 @@
-import { useI18n } from './locale.tsx';
-import type { ReactElement } from 'react';
-import type { TaskState } from '../core/contracts.ts';
-import { Icon } from './icon.tsx';
-import { Button, StateDot } from '@deepseek-ai/dsh-client-ui-primitives/client';
+import { useI18n } from './locale.tsx'
+import type { ReactElement } from 'react'
+import type { TaskState } from '../core/contracts.ts'
+import { Icon } from './icon.tsx'
+import { Button, StateDot } from '@deepseek-ai/dsh-client-ui-primitives/client'
 const labels = {
   idle: 'Ready',
   running: 'Working',
@@ -12,27 +12,27 @@ const labels = {
   succeeded: 'Turn completed',
   failed: 'Needs attention',
   cancelled: 'Cancelled',
-};
+}
 export function TaskCard({
   task,
   confirm,
   resolve,
 }: {
-  task: TaskState;
-  confirm: (id: string) => void;
-  resolve: (outcome: 'verified' | 'not-applied') => void;
+  task: TaskState
+  confirm: (id: string) => void
+  resolve: (outcome: 'verified' | 'not-applied') => void
 }): ReactElement | null {
-  const t = useI18n();
-  if (task.status === 'idle') return null;
-  const change = task.confirmation;
-  const action = change?.proposal.action;
+  const t = useI18n()
+  if (task.status === 'idle') return null
+  const change = task.confirmation
+  const action = change?.proposal.action
   const targetRef =
     action && 'ref' in action
       ? action.ref
       : action?.kind === 'key'
         ? change?.observation.focusedRef
-        : undefined;
-  const element = change?.observation.elements.find((entry) => entry.ref === targetRef);
+        : undefined
+  const element = change?.observation.elements.find(entry => entry.ref === targetRef)
   return (
     <section className={`task-card state-${task.status}`} aria-label={t('Task status')}>
       <div className="task-card-heading">
@@ -90,7 +90,7 @@ export function TaskCard({
             variant="primary"
             className="primary full"
             onClick={() => {
-              confirm(change.id);
+              confirm(change.id)
             }}
           >
             <Icon name="check" />
@@ -108,7 +108,7 @@ export function TaskCard({
           <button
             className="primary full"
             onClick={() => {
-              resolve('verified');
+              resolve('verified')
             }}
           >
             {t('I checked: the result is correct')}
@@ -116,7 +116,7 @@ export function TaskCard({
           <button
             className="full"
             onClick={() => {
-              resolve('not-applied');
+              resolve('not-applied')
             }}
           >
             {t('Not applied: finish verification')}
@@ -133,7 +133,7 @@ export function TaskCard({
       <details className="technical-details">
         <summary>{t('Execution steps and details')}</summary>
         <ol>
-          {task.steps.map((step) => (
+          {task.steps.map(step => (
             <li key={step.id}>{t(step.text)}</li>
           ))}
         </ol>
@@ -147,5 +147,5 @@ export function TaskCard({
         </p>
       </details>
     </section>
-  );
+  )
 }

@@ -26,13 +26,16 @@ jobs:
       ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
     steps:
       - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
           node-version-file: .node-version
-          cache: npm
-      - run: npm ci
-      - run: npm run check:fresh
-      - run: npm run test:devkit
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run check:fresh
+      - run: pnpm run build:devkit
+      - run: pnpm run publint
+      - run: pnpm run test:devkit
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -47,14 +50,15 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
           node-version-file: .node-version
-          cache: npm
-      - run: npm ci
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
       - run: sudo apt-get update && sudo apt-get install -y xvfb libgtk-3-0 libnss3 libasound2t64
-      - run: npm run experiment:prepare
-      - run: npm run experiment:electron-session
+      - run: pnpm run experiment:prepare
+      - run: pnpm run experiment:electron-session
       - uses: actions/upload-artifact@v4
         if: always()
         with:

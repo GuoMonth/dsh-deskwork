@@ -1,25 +1,25 @@
-import { z } from 'zod';
+import { z } from 'zod'
 
-export const localeSchema = z.enum(['en', 'zh']);
-export type Locale = z.infer<typeof localeSchema>;
-export const defaultLocale: Locale = 'en';
+export const localeSchema = z.enum(['en', 'zh'])
+export type Locale = z.infer<typeof localeSchema>
+export const defaultLocale: Locale = 'en'
 
 /** The persisted preference is separate from the effective locale used by UI and runtime. */
-export const languagePreferenceSchema = z.enum(['system', 'en', 'zh']);
-export type LanguagePreference = z.infer<typeof languagePreferenceSchema>;
-export const defaultLanguagePreference: LanguagePreference = 'system';
+export const languagePreferenceSchema = z.enum(['system', 'en', 'zh'])
+export type LanguagePreference = z.infer<typeof languagePreferenceSchema>
+export const defaultLanguagePreference: LanguagePreference = 'system'
 
 /** Resolve a persisted preference against the ordered system language list captured at startup. */
 export function resolveLocale(
   preference: LanguagePreference,
   preferredSystemLanguages: readonly string[] = [],
 ): Locale {
-  if (preference !== 'system') return preference;
+  if (preference !== 'system') return preference
   for (const language of preferredSystemLanguages) {
-    const primary = language.trim().toLowerCase().replace(/_/g, '-').split('-')[0] ?? '';
-    if (primary === 'en' || primary === 'zh') return primary;
+    const primary = language.trim().toLowerCase().replace(/_/g, '-').split('-')[0] ?? ''
+    if (primary === 'en' || primary === 'zh') return primary
   }
-  return defaultLocale;
+  return defaultLocale
 }
 
 // English is the authored source. Interpolation preserves user and website content.
@@ -349,42 +349,42 @@ export const chineseMessages = {
   'DSH exited ({code})': 'DSH 已退出 ({code})',
   'DSH startup failed: {error}\n{detail}': 'DSH 启动失败：{error}\n{detail}',
   'DSH {method} timed out': 'DSH {method} 超时',
-} as const;
+} as const
 
-export type MessageKey = keyof typeof chineseMessages;
+export type MessageKey = keyof typeof chineseMessages
 function format(text: string, values: Readonly<Record<string, string | number>>): string {
   return text.replace(/\{(\w+)\}/g, (placeholder: string, name: string) =>
     name in values ? String(values[name]) : placeholder,
-  );
+  )
 }
 export function translate(
   locale: Locale,
   message: MessageKey,
   values: Readonly<Record<string, string | number>> = {},
 ): string {
-  return format(locale === 'zh' ? chineseMessages[message] : message, values);
+  return format(locale === 'zh' ? chineseMessages[message] : message, values)
 }
 
 // Host-owned status and error text can be localized after a language change.
 // Callers keep model replies, user input, website content and plugin output untouched.
 const patterns = Object.entries(chineseMessages).map(([en, zh]) => {
-  const names: string[] = [];
-  const escaped = en.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const names: string[] = []
+  const escaped = en.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
   const source = escaped.replace(/\\\{(\w+)\\\}/g, (_placeholder: string, name: string) => {
-    names.push(name);
-    return '([\\s\\S]*?)';
-  });
-  return { en, zh, names, pattern: new RegExp(`^${source}$`) };
-});
+    names.push(name)
+    return '([\\s\\S]*?)'
+  })
+  return { en, zh, names, pattern: new RegExp(`^${source}$`) }
+})
 export function localizeMessage(locale: Locale, text: string): string {
   for (const entry of patterns) {
-    if (text === entry.zh) return locale === 'en' ? entry.en : text;
-    const match = entry.pattern.exec(text);
-    if (!match) continue;
+    if (text === entry.zh) return locale === 'en' ? entry.en : text
+    const match = entry.pattern.exec(text)
+    if (!match) continue
     const values = Object.fromEntries(
       entry.names.map((name, index) => [name, match[index + 1] ?? '']),
-    );
-    return format(locale === 'zh' ? entry.zh : entry.en, values);
+    )
+    return format(locale === 'zh' ? entry.zh : entry.en, values)
   }
-  return text;
+  return text
 }

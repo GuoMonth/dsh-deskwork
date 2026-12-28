@@ -1,4 +1,4 @@
-import type { BuildOptions } from 'esbuild';
+import type { BuildOptions } from 'esbuild'
 
 export const desktopBuildOptions: BuildOptions[] = [
   {
@@ -65,4 +65,4 @@ export const desktopBuildOptions: BuildOptions[] = [
     packages: 'external',
     target: 'node24',
   },
-];
+]
