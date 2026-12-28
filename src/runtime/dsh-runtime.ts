@@ -82,6 +82,8 @@ export class DshRuntime {
         },
       },
       { id: 'sdk-jsonrpc-server', disabled: true },
+      // Register Deskwork as the sole Browser Use provider before tools and third-party plugins load.
+      { id: 'tools', inject: ['deskworkBrowser'] },
       {
         insert: [
           {
