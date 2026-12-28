@@ -9,7 +9,7 @@ import type { BrowserActionResult } from '../../packages/plugin-sdk/src/index.ts
 
 /** Native tool stacks wait for an audited decision; external development clients retain their explicit pause. */
 export default class NativeDeskworkBrowserService extends DeskworkBrowserService {
-  static override inject = ['browserUse', 'tools', 'approval']
+  static override inject = ['browserUse', 'approval']
   private readonly execution = new AsyncLocalStorage<ToolDispatchExecution>()
   constructor(ctx: Context) {
     super(ctx)

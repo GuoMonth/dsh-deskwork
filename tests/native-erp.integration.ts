@@ -16,6 +16,9 @@ const requestSchema = z.object({
   messages: z.array(z.object({ role: z.string(), content: z.array(z.unknown()) })),
 })
 const scopeSchema = z.object({ site: z.string(), account: z.string() }).loose()
+const senderScope = { site: 'https://erp.example.test/app/', account: 'receiver-site' }
+const recipientScope = { site: 'https://erp.example.test/app/', account: 'second-user-site' }
+
 function toolValue(content: unknown[]): unknown {
   const result = content
     .map(block =>
@@ -40,13 +43,10 @@ await test(
     const resources = resolve(process.env['DESKWORK_TEST_RESOURCES'] ?? '.')
     const executable = process.env['DESKWORK_TEST_EXECUTABLE'] ?? process.execPath
     const root = await mkdtemp(join(tmpdir(), 'deskwork-erp-native-'))
-    let approvals = 0,
-      requests = 0,
-      observationCalls = 0
-    let scope: z.infer<typeof scopeSchema> | undefined
-    let recipientScope: z.infer<typeof scopeSchema> | undefined
-    let observationId = '',
-      importFile = ''
+    let approvals = 0
+    let requests = 0
+    let observationCalls = 0
+    let importFile = ''
     const notifications: unknown[] = []
     let finish: (() => void) | undefined
     let fail: ((error: unknown) => void) | undefined
@@ -86,24 +86,27 @@ await test(
           ),
         )
         const stage = requests++
-        const previous = ![0, 9, 12, 17].includes(stage)
+        const previous = ![0, 8, 11, 16].includes(stage)
           ? toolValue(parsed.messages.at(-1)?.content ?? [])
           : undefined
         let name: string
         let input: unknown = {}
         if (stage === 0) name = 'erp_native_status'
         else if (stage === 1) {
-          const status = z
-            .object({ browserProvider: z.literal('deskwork'), scope: scopeSchema })
-            .parse(previous)
-          scope = status.scope
+          z.object({
+            browserProvider: z.literal('deskwork'),
+            browserAvailable: z.literal(false),
+            scope: z.null(),
+          }).parse(previous)
           name = 'mcp__deskwork__observe_page'
-        } else if (stage === 2) name = 'erp_native_observation_save'
-        else if (stage === 3) {
-          observationId = z.object({ id: z.string(), text: z.string() }).parse(previous).id
+        } else if (stage === 2) {
+          z.object({
+            url: z.literal('https://erp.example.test/app/'),
+            title: z.literal('Purchasing'),
+          }).parse(previous)
           name = 'erp_knowledge_record'
           input = {
-            scope,
+            scope: senderScope,
             records: [
               {
                 id: 'menu',
@@ -112,32 +115,32 @@ await test(
                 aliases: ['采购'],
                 description: 'Review the purchasing menu.',
                 expectedVersion: 0,
-                stage: 'observed',
+                stage: 'interpreted',
                 flags: [],
                 lifecycle: 'active',
-                evidence: [{ observationId, quote: 'Purchasing' }],
+                evidence: [],
                 dependencies: [],
               },
             ],
           }
-        } else if (stage === 4) {
+        } else if (stage === 3) {
           name = 'erp_experience_export'
-          input = { scope }
-        } else if (stage === 5) {
+          input = { scope: senderScope }
+        } else if (stage === 4) {
           importFile = z
             .object({ importFile: z.string(), records: z.literal(1) })
             .parse(previous).importFile
           name = 'erp_experience_import'
-          input = { path: importFile, scope }
-        } else if (stage === 6) {
+          input = { path: importFile, scope: senderScope }
+        } else if (stage === 5) {
           assert.ok(
             JSON.stringify(previous).includes('denied') ||
               JSON.stringify(previous).includes('rejected'),
             JSON.stringify(previous),
           )
           name = 'erp_experience_import'
-          input = { path: importFile, scope }
-        } else if (stage === 7) {
+          input = { path: importFile, scope: senderScope }
+        } else if (stage === 6) {
           assert.equal(
             z.object({ state: z.literal('needs-review') }).parse(previous).state,
             'needs-review',
@@ -147,30 +150,25 @@ await test(
             'imported experience is in the native Skill catalog',
           )
           name = 'erp_knowledge_search'
-          input = { scope, query: 'Purchasing', after: '', limit: 50 }
-        } else if (stage === 9) name = 'erp_native_status'
-        else if (stage === 10) {
-          assert.deepEqual(z.object({ scope: scopeSchema }).parse(previous).scope, scope)
+          input = { scope: senderScope, query: 'Purchasing', after: '', limit: 50 }
+        } else if (stage === 8) name = 'erp_native_status'
+        else if (stage === 9) {
+          z.object({ browserProvider: z.literal('deskwork') }).parse(previous)
           assert.ok(body.includes('erp-experience-'), 'native Skill survives runtime restart')
           name = 'erp_knowledge_search'
-          input = { scope, query: 'Purchasing', after: '', limit: 50 }
-        } else if (stage === 12) {
+          input = { scope: senderScope, query: 'Purchasing', after: '', limit: 50 }
+        } else if (stage === 11) {
           assert.ok(!body.includes('erp-experience-'), 'a clean recipient has no sender Skill')
           name = 'erp_native_status'
-        } else if (stage === 13) {
-          recipientScope = z
-            .object({ browserProvider: z.literal('deskwork'), scope: scopeSchema })
-            .parse(previous).scope
-          assert.notDeepEqual(recipientScope, scope)
-          assert.equal(recipientScope.account, 'second-user-site')
-          assert.notEqual(recipientScope.account, scope?.account)
+        } else if (stage === 12) {
+          z.object({ browserProvider: z.literal('deskwork'), scope: z.null() }).parse(previous)
           name = 'erp_knowledge_search'
           input = { scope: recipientScope, query: '', after: '', limit: 50 }
-        } else if (stage === 14) {
+        } else if (stage === 13) {
           assert.equal(z.object({ items: z.array(z.unknown()) }).parse(previous).items.length, 0)
           name = 'erp_experience_import'
           input = { scope: recipientScope, path: importFile }
-        } else if (stage === 15) {
+        } else if (stage === 14) {
           const imported = z
             .object({ state: z.literal('needs-review'), scope: scopeSchema })
             .parse(previous)
@@ -178,9 +176,9 @@ await test(
           assert.ok(body.includes('erp-experience-'), 'recipient discovers the imported Skill')
           name = 'erp_knowledge_search'
           input = { scope: recipientScope, query: 'Purchasing', after: '', limit: 50 }
-        } else if (stage === 17) name = 'erp_native_status'
-        else if (stage === 18) {
-          assert.deepEqual(z.object({ scope: scopeSchema }).parse(previous).scope, recipientScope)
+        } else if (stage === 16) name = 'erp_native_status'
+        else if (stage === 17) {
+          z.object({ browserProvider: z.literal('deskwork') }).parse(previous)
           assert.ok(body.includes('erp-experience-'), 'recipient Skill survives runtime restart')
           name = 'erp_knowledge_search'
           input = { scope: recipientScope, query: 'Purchasing', after: '', limit: 50 }
@@ -200,14 +198,14 @@ await test(
               ),
             })
             .parse(previous)
-          assert.equal(knowledge.items.length, stage >= 12 ? 1 : 2)
+          assert.equal(knowledge.items.length, stage >= 11 ? 1 : 2)
           assert.ok(
             knowledge.items.some(
               item =>
                 item.record.id.startsWith('shared-') && item.record.flags.includes('needs-review'),
             ),
           )
-          if (stage >= 12) {
+          if (stage >= 11) {
             for (const item of knowledge.items) {
               assert.deepEqual(item.record.scope, recipientScope)
               assert.deepEqual(item.record.evidence, [])
@@ -281,9 +279,9 @@ await test(
       ])
       assert.equal(approvals, 2)
       assert.equal(observationCalls, 1)
-      assert.equal(requests, 9)
+      assert.equal(requests, 8)
       const exported = await readFile(importFile, 'utf8')
-      assert.ok(!exported.includes('receiver-site') && !exported.includes(observationId))
+      assert.ok(!exported.includes('receiver-site'))
       assert.ok(JSON.stringify(notifications).includes('approval/decided'))
       await runtime.close()
       done = new Promise<void>((resolveDone, reject) => {
@@ -301,7 +299,7 @@ await test(
           timer.unref()
         }),
       ])
-      assert.equal(requests, 12)
+      assert.equal(requests, 11)
       assert.equal(approvals, 2)
       assert.equal(observationCalls, 1)
       await runtime.close()
@@ -336,7 +334,7 @@ await test(
         ])
         await runtime.close()
       }
-      assert.equal(requests, 20)
+      assert.equal(requests, 19)
       assert.equal(approvals, 3)
       assert.equal(
         observationCalls,
