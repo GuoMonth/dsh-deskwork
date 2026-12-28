@@ -1,15 +1,17 @@
 import './build-devkit.ts'
-import { context } from 'esbuild'
+import { build } from 'tsdown'
 import { createServer } from 'vite'
 import { spawn } from 'node:child_process'
 import type { ChildProcess } from 'node:child_process'
 import { createRequire } from 'node:module'
+import { rm } from 'node:fs/promises'
 import { resolve } from 'node:path'
-import { desktopBuildOptions } from './desktop-build-options.ts'
+import { desktopConfigs } from '../tsdown.config.ts'
 import { stageBrandAssets } from './brand-assets.ts'
 import './generate-tokens.ts'
 
 await stageBrandAssets()
+await rm('dist/host', { recursive: true, force: true })
 
 const executable: unknown = createRequire(import.meta.url)('electron')
 if (typeof executable !== 'string') throw new Error('请先运行 pnpm run experiment:prepare')
@@ -66,38 +68,30 @@ function scheduleRestart(): void {
     })
   }, 150)
 }
-const builds = desktopBuildOptions.map((options) => {
-  let complete: () => void = () => {}
-  let fail: (error: Error) => void = () => {}
-  const promise = new Promise<void>((resolve, reject) => {
-    complete = resolve
-    fail = reject
-  })
-  return { options, initial: { promise, resolve: complete, reject: fail } }
-})
-const contexts = await Promise.all(
-  builds.map(({ options, initial }) =>
-    context({
-      ...options,
-      plugins: [
-        {
-          name: 'restart-desktop',
-          setup(build): void {
-            build.onEnd((result) => {
-              if (result.errors.length) initial.reject(new Error('桌面初次构建失败'))
-              else {
-                initial.resolve()
-                scheduleRestart()
-              }
-            })
-          },
-        },
-      ],
-    }),
-  ),
+
+const expectedTargets = new Set(
+  desktopConfigs.map(config => config.name).filter((name): name is string => Boolean(name)),
 )
-await Promise.all(contexts.map(builder => builder.watch()))
-await Promise.all(builds.map(({ initial }) => initial.promise))
+const builtTargets = new Set<string>()
+let resolveInitialBuild: () => void = () => {}
+const initialBuild = new Promise<void>((resolve) => {
+  resolveInitialBuild = resolve
+})
+
+const watcher = await build({
+  configLoader: 'native',
+  filter: /^(?:host|runtime)-/,
+  watch: true,
+  onSuccess(config): void {
+    if (config.name) builtTargets.add(config.name)
+    if (!ready && builtTargets.size >= expectedTargets.size) {
+      resolveInitialBuild()
+      return
+    }
+    scheduleRestart()
+  },
+})
+await initialBuild
 ready = true
 await startChild()
 console.log(
@@ -110,7 +104,7 @@ async function close(): Promise<void> {
   clearTimeout(timer)
   await restart
   await stopChild()
-  await Promise.all([...contexts.map(builder => builder.dispose()), server.close()])
+  await Promise.all([watcher.watch.close(), server.close()])
 }
 for (const signal of ['SIGINT', 'SIGTERM'] as const)
   process.once(signal, () => {
