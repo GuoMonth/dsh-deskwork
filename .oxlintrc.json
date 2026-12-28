@@ -154,7 +154,8 @@
     },
     {
       "files": [
-        "packaging/**/*.mjs"
+        "packaging/**/*.mjs",
+        "scripts/**/*.mjs"
       ],
       "rules": {
         "no-var": "error",

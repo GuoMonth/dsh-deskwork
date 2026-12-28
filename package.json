@@ -22,10 +22,7 @@
     "check": "node scripts/check.ts",
     "check:docs": "node scripts/check.ts --docs",
     "check:fresh": "node scripts/check.ts --fresh",
-    "experiment:build": "tsc -p tsconfig.experiments.json",
     "experiment:prepare": "install-electron",
-    "experiment:electron-session": "node scripts/run-electron-experiment.ts host",
-    "experiment:electron-session:chromium": "node scripts/run-electron-experiment.ts chromium",
     "tokens:generate": "node scripts/generate-tokens.ts",
     "brand:generate": "node scripts/generate-brand-assets.ts",
     "dev": "pnpm run tokens:generate && vite",
@@ -42,7 +39,8 @@
     "build:devkit": "node scripts/build-devkit.ts",
     "test:devkit": "pnpm run build:devkit && node --test tests/plugin-devkit.integration.ts",
     "pack:devkit": "node scripts/pack-devkit.ts",
-    "package:prepare": "node scripts/prepare-desktop-runtime.ts"
+    "package:prepare": "node scripts/prepare-desktop-runtime.ts",
+    "prepare": "node -e \"import('node:fs').then(f => f.existsSync('scripts/install-lefthook.mjs') && import('./scripts/install-lefthook.mjs'))\""
   },
   "devDependencies": {
     "@deepseek-ai/dsh-client-store": "0.4.0-rc.1",
@@ -66,6 +64,7 @@
     "electron-builder": "26.17.0",
     "immer": "10.2.0",
     "katex": "0.16.47",
+    "lefthook": "2.1.12",
     "mdast-util-from-markdown": "2.0.3",
     "mdast-util-gfm": "3.1.0",
     "mdast-util-math": "3.0.0",
