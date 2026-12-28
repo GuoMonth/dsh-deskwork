@@ -1,7 +1,7 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { randomBytes } from 'node:crypto'
-import { resolve } from 'node:path'
+
 export default defineConfig(({ command }) => {
   const nonce = randomBytes(18).toString('base64')
   return {
@@ -17,11 +17,11 @@ export default defineConfig(({ command }) => {
     ],
     ...(command === 'serve' ? { html: { cspNonce: nonce } } : {}),
     resolve: {
+      // TypeScript resolves ./client to lib/types/client/index.d.ts; Vite bundles the package's
+      // exported ESM/TSX source entry instead of the DSH __ModuleLoader__ runtime bundle.
       alias: {
-        '@deepseek-ai/dsh-client-ui-primitives/client': resolve(
-          import.meta.dirname,
-          'node_modules/@deepseek-ai/dsh-client-ui-primitives/src/client/index.ts',
-        ),
+        '@deepseek-ai/dsh-client-ui-primitives/client':
+          '@deepseek-ai/dsh-client-ui-primitives/src/client/index.ts',
       },
     },
     root: 'src/ui',

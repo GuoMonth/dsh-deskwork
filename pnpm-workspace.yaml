@@ -12,21 +12,17 @@ nodeLinker: hoisted
 # Wait 24 hours after npm publication before installing newly published packages.
 minimumReleaseAge: 1440
 
-# Exempt freshly published DeepSeek Harness 0.4.0-rc.1 packages (exact-pinned in package.json and pnpm-lock.yaml).
-minimumReleaseAgeExclude:
-  - "@deepseek-ai/*"
-
 # pnpm blocks dependency install/build scripts by default (strictDepBuilds) until
 # explicitly reviewed here. Only allow scripts required by the runtime/build toolchain.
 allowBuilds:
-  # Native bundler binary used by Vite and esbuild-based desktop/devkit builds.
-  esbuild: true
   # Restores the executable bit on node-pty spawn helpers used by DSH local subprocesses.
   "@deepseek-ai/dsh-subprocess-local": true
   # Native FFI library used by DSH JSONL durability and process helpers.
   koffi: true
   # Persistent PTY backend used by DSH local terminal/subprocess plugins.
   node-pty: true
+  # Optional peer of Vite 8; desktop and UI builds use Rolldown (tsdown/Vite), not esbuild.
+  esbuild: false
   # Optional Squirrel.Windows helper pulled in by electron-builder; desktop builds do not use it.
   electron-winstaller: false
   # Pulled in transitively by optional LLM SDKs; its postinstall script is not needed.

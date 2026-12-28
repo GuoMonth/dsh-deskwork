@@ -5,22 +5,26 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { promisify } from 'node:util'
 import { createRequire } from 'node:module'
-import { build } from 'esbuild'
+import { build } from 'tsdown'
 
 await test('real Electron browser action and identity boundaries', { timeout: 30000 }, async () => {
   const directory = await mkdtemp(join(tmpdir(), 'deskwork-browser-boundary-'))
   const executable: unknown = createRequire(import.meta.url)('electron')
   if (typeof executable !== 'string') throw new Error('Missing Electron executable')
   try {
-    const entry = join(directory, 'browser-boundary.cjs')
+    const entry = join(directory, 'browser-boundary.mjs')
     await build({
-      entryPoints: ['tests/fixtures/browser-boundary-host.ts'],
-      outfile: entry,
-      bundle: true,
+      config: false,
+      entry: { 'browser-boundary': 'tests/fixtures/browser-boundary-host.ts' },
+      outDir: directory,
+      format: ['esm'],
+      fixedExtension: true,
       platform: 'node',
-      format: 'cjs',
-      external: ['electron'],
-      target: 'node24',
+      target: 'es2024',
+      dts: false,
+      clean: false,
+      deps: { neverBundle: ['electron'], alwaysBundle: ['zod'], onlyBundle: ['zod'] },
+      logLevel: 'error',
     })
     await promisify(execFile)(
       executable,

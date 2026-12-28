@@ -31,6 +31,7 @@
     "src/**/*.ts",
     "src/**/*.tsx",
     "vite.config.ts",
+    "tsdown.config.ts",
     "plugins/**/*.ts",
     "packages/**/*.ts"
   ],
